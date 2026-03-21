@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Armchair, FileText, Utensils, GlassWater, Cake, CheckCircle2, PartyPopper, Mail, XCircle, ClipboardList, Check, QrCode, Link2, Trash2, Users, Loader2, ArrowUpDown, Download, Pencil } from 'lucide-react';
+import { Armchair, FileText, Utensils, GlassWater, Cake, CheckCircle2, PartyPopper, Mail, XCircle, ClipboardList, Check, QrCode, Link2, Trash2, Users, ArrowUpDown, Download, Pencil } from 'lucide-react';
 import { fetchAllGuests, createGuest, importGuestsFromCSV, deleteGuest, updateGuest } from '../../services/guests';
 import { fetchDefaultEvent } from '../../services/events';
 import { generateQrDataUrl, downloadQrImage, getInvitationUrl } from '../../lib/qr';
