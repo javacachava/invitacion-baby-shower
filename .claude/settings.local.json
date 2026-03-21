@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s \"https://tuilcxgshjmzmsmwoxrf.supabase.co/rest/v1/\" -H \"apikey: sb_publishable_tGDq1kgPoO5L8ehtgP-JVA_pDJuB5XD\" -H \"Authorization: Bearer sb_publishable_tGDq1kgPoO5L8ehtgP-JVA_pDJuB5XD\")",
+      "Bash(curl:*)",
+      "Bash(npm run:*)",
+      "Bash(npm install:*)",
+      "Bash(node -e \"const v = require\\(''/c/Users/olias/invitacion/node_modules/lucide-react/package.json''\\); console.log\\(v.version\\)\")",
+      "Bash(node:*)",
+      "Bash(xargs grep:*)",
+      "Bash(supabase --version)",
+      "Bash(cat /c/Users/olias/invitacion/.env*)",
+      "Bash(npm list:*)",
+      "Bash(npx tsc:*)",
+      "Bash(ls C:Usersoliasinvitacionmigration_v*.sql)",
+      "Bash(ls /c/Users/olias/invitacion/migration_v*.sql)",
+      "Bash(gh auth:*)",
+      "Bash(git init:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)"
+    ]
+  }
+}
