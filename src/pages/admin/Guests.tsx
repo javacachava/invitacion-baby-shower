@@ -9,6 +9,22 @@ import type { GuestWithRedemptions, Event, Guest } from '../../types';
 type StatusFilter = 'all' | 'invited' | 'confirmed' | 'declined' | 'attended' | 'no_seat' | 'with_seat';
 type SortBy = 'name' | 'seat';
 
+async function copyToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const el = document.createElement('textarea');
+    el.value = text;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.focus();
+    el.select();
+    document.execCommand('copy');
+    document.body.removeChild(el);
+  }
+}
+
 const statusMeta: Record<string, { label: string; color: string; dot: string }> = {
   invited:   { label: 'Invitado',   color: 'text-blue-400',   dot: 'bg-blue-400' },
   confirmed: { label: 'Confirmado', color: 'text-green-400',  dot: 'bg-green-400' },
@@ -666,7 +682,7 @@ export default function Guests() {
                       <QrCode size={16} /> Ver QR
                     </button>
                     <button
-                      onClick={() => { navigator.clipboard.writeText(getInvitationUrl(selectedGuest.token)); notify('Link copiado'); }}
+                      onClick={async () => { await copyToClipboard(getInvitationUrl(selectedGuest.token)); notify('✅ Link copiado'); }}
                       className="flex-1 py-3 rounded-xl bg-gray-100 text-text-primary text-sm font-medium
                                  hover:bg-gray-200 transition-all flex items-center justify-center gap-2">
                       <Link2 size={16} /> Copiar link
