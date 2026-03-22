@@ -32,9 +32,9 @@ const STATIC_SECTIONS = [
 function formatEventDate(isoDate: string): string {
   const d = new Date(isoDate);
   const datePart = d.toLocaleDateString('es-MX', {
-    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/El_Salvador',
   });
-  const timePart = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const timePart = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/El_Salvador' });
   return `${datePart.charAt(0).toUpperCase()}${datePart.slice(1)} a las ${timePart} hrs`;
 }
 

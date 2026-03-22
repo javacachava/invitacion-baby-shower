@@ -319,8 +319,8 @@ export default function Settings() {
 
       // Parse date/time
       const d = new Date(ev.event_date);
-      setEventDatePart(d.toISOString().slice(0, 10));
-      setEventTimePart(d.toISOString().slice(11, 16));
+      setEventDatePart(d.toLocaleDateString('en-CA', { timeZone: 'America/El_Salvador' }));
+      setEventTimePart(d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/El_Salvador' }));
 
       // General
       setTitle(ev.title ?? '');
@@ -578,7 +578,7 @@ export default function Settings() {
           </div>
           <SaveBtn saving={saving} onClick={() => {
             const dateTime = eventDatePart && eventTimePart
-              ? new Date(`${eventDatePart}T${eventTimePart}`).toISOString()
+              ? new Date(`${eventDatePart}T${eventTimePart}:00-06:00`).toISOString()
               : event?.event_date ?? '';
             save({
               title, baby_name: babyName, parents_names: parentsNames,

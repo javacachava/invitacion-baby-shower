@@ -125,8 +125,8 @@ export default function PassPage() {
   );
 
   const eventDate = new Date(event.event_date);
-  const dateStr = eventDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  const timeStr = eventDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+  const dateStr = eventDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/El_Salvador' });
+  const timeStr = eventDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/El_Salvador' });
 
   const heroImage = event.cover_image_url || '/images/hero-parents.jpeg';
   const parentsImg1 = event.parents_photo_url || '/images/galeria.jpeg';
