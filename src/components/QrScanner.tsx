@@ -62,12 +62,12 @@ export default function QrScanner({ onScanSuccess, autoStart = false }: QrScanne
   return (
     <div className="w-full">
       {/* Camera viewport */}
-      <div className="relative bg-black rounded-2xl overflow-hidden" style={{ minHeight: isScanning ? '300px' : '0' }}>
+      <div className="relative bg-black rounded-2xl overflow-hidden" style={{ minHeight: isScanning ? 'min(300px, 60vw)' : '0' }}>
         <div id="qr-reader-view" className="w-full" />
         {/* Scan frame overlay */}
         {isScanning && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className={`w-52 h-52 rounded-2xl border-2 ${success ? 'border-green-400 success-flash' : 'border-white/60 scan-pulse'}`}>
+            <div className={`w-[min(208px,55vw)] h-[min(208px,55vw)] rounded-2xl border-2 ${success ? 'border-green-400 success-flash' : 'border-white/60 scan-pulse'}`}>
               {[
                 ['top-0 left-0 rounded-br-none rounded-tl-2xl', 'border-t-2 border-l-2'],
                 ['top-0 right-0 rounded-bl-none rounded-tr-2xl', 'border-t-2 border-r-2'],

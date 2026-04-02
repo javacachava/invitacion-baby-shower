@@ -101,7 +101,7 @@ export default function RedemptionButtons({ guest, adminId, onRedeemed, focusMod
       {hasGroup && (
         <button
           onClick={() => setGroupMode(v => !v)}
-          className={`w-full mb-3 py-2 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all
+          className={`w-full mb-3 py-3 px-3 rounded-xl border text-sm font-semibold flex items-center justify-center gap-2 transition-all min-h-[44px]
             ${groupMode
               ? 'bg-purple-500/20 border-purple-500/40 text-purple-300'
               : 'bg-white/5 border-white/15 text-white/50 hover:text-white/70 hover:bg-white/10'
@@ -130,7 +130,7 @@ export default function RedemptionButtons({ guest, adminId, onRedeemed, focusMod
               onClick={() => handleRedeem(btn.type)}
               disabled={isLoading || isFull}
               className={`
-                relative p-4 rounded-2xl font-semibold text-white w-full
+                relative p-4 rounded-2xl font-semibold text-white w-full min-h-[80px]
                 transition-all duration-300 flex flex-col items-center gap-1.5
                 ${dimmed ? 'opacity-40' : ''}
                 ${isFull
@@ -146,12 +146,12 @@ export default function RedemptionButtons({ guest, adminId, onRedeemed, focusMod
                 ? <Check size={24} strokeWidth={2.5} />
                 : <btn.Icon size={24} strokeWidth={1.8} />
               }
-              <span className="text-sm font-semibold">
-                {isLoading ? 'Procesando...' : isSuccess ? '¡Canjeado!' : btn.label}
+              <span className="text-sm font-semibold leading-tight text-center">
+                {isLoading ? 'Procesando...' : isSuccess ? '¡Listo!' : btn.label}
               </span>
-              <span className={`text-xs font-normal px-2 py-0.5 rounded-full
+              <span className={`text-[11px] font-normal px-2 py-0.5 rounded-full leading-tight
                 ${isFull ? 'bg-gray-300 text-gray-600' : 'bg-black/20 text-white/90'}`}>
-                {redeemedCount}/{quota} {isFull ? '— Agotado' : 'canjeados'}
+                {redeemedCount}/{quota}{isFull ? ' Agotado' : ''}
               </span>
             </button>
           );
@@ -162,8 +162,8 @@ export default function RedemptionButtons({ guest, adminId, onRedeemed, focusMod
       {undoType && (
         <button
           onClick={handleUndo}
-          className="mt-3 w-full py-2.5 rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-300
-                     text-xs font-semibold flex items-center justify-center gap-2 hover:bg-yellow-500/25 transition-all"
+          className="mt-3 w-full py-3 rounded-xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-300
+                     text-sm font-semibold flex items-center justify-center gap-2 hover:bg-yellow-500/25 transition-all min-h-[44px]"
         >
           <RotateCcw size={13} /> Deshacer canje de {buttons.find(b => b.type === undoType)?.label}
         </button>

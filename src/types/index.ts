@@ -59,6 +59,9 @@ export interface Guest {
   drink_quota: number;
   cake_quota: number;
   seat_number: string | null;
+  notes: string | null;
+  is_godparent: boolean;
+  godparent_photo_url: string | null;
   created_at: string;
 }
 

@@ -190,47 +190,51 @@ export async function getRedemptionStats(eventId: string): Promise<DashboardStat
     status: string;
     rsvp_confirmed: boolean;
     seat_number: string | null;
+    plus_ones: number;
     redemptions?: Redemption[];
     redemption_deliveries?: Array<Pick<RedemptionDelivery, 'type' | 'quantity'>>;
   }>;
 
+  // totalGuests = sum of all people (guest + acompañantes)
+  const totalPersonas = guestList.reduce((sum, g) => sum + 1 + (g.plus_ones || 0), 0);
+
   const stats: DashboardStats = {
-    totalGuests: guestList.length, confirmedRsvp: 0, declinedRsvp: 0, pendingRsvp: 0,
+    totalGuests: totalPersonas, confirmedRsvp: 0, declinedRsvp: 0, pendingRsvp: 0,
     checkedIn: 0, seatsAssigned: 0,
     foodDelivered: 0, drinksDelivered: 0, cakeDelivered: 0,
     foodTotalQuantity: 0, drinkTotalQuantity: 0, cakeTotalQuantity: 0,
   };
 
   for (const guest of guestList) {
-    if (guest.rsvp_confirmed) stats.confirmedRsvp++;
-    if (guest.status === 'declined') stats.declinedRsvp++;
-    if (guest.status === 'invited')  stats.pendingRsvp++;
+    const personas = 1 + (guest.plus_ones || 0);
+    if (guest.rsvp_confirmed) stats.confirmedRsvp += personas;
+    if (guest.status === 'declined') stats.declinedRsvp += personas;
+    if (guest.status === 'invited')  stats.pendingRsvp += personas;
     if (guest.seat_number)           stats.seatsAssigned++;
     const redemptions = (guest as { redemptions: Redemption[] }).redemptions || [];
     for (const r of redemptions) {
       if (!r.redeemed) continue;
       switch (r.type) {
         case 'check_in': stats.checkedIn++; break;
-        case 'food': stats.foodDelivered++; stats.foodTotalQuantity++; break;
-        case 'drink': stats.drinksDelivered++; stats.drinkTotalQuantity++; break;
-        case 'cake': stats.cakeDelivered++; stats.cakeTotalQuantity++; break;
+        case 'food':  stats.foodDelivered++;  break;
+        case 'drink': stats.drinksDelivered++; break;
+        case 'cake':  stats.cakeDelivered++;  break;
       }
     }
     const deliveries = guest.redemption_deliveries || [];
-    if (deliveries.length > 0) {
-      for (const d of deliveries) {
-        switch (d.type) {
-          case 'food': stats.foodTotalQuantity += d.quantity; break;
-          case 'drink': stats.drinkTotalQuantity += d.quantity; break;
-          case 'cake': stats.cakeTotalQuantity += d.quantity; break;
-        }
+    for (const d of deliveries) {
+      switch (d.type) {
+        case 'food':  stats.foodTotalQuantity  += d.quantity; break;
+        case 'drink': stats.drinkTotalQuantity += d.quantity; break;
+        case 'cake':  stats.cakeTotalQuantity  += d.quantity; break;
       }
     }
   }
 
-  if (stats.foodTotalQuantity === 0) stats.foodTotalQuantity = stats.foodDelivered;
+  // Fall back to redemption counts if no delivery records exist
+  if (stats.foodTotalQuantity === 0)  stats.foodTotalQuantity  = stats.foodDelivered;
   if (stats.drinkTotalQuantity === 0) stats.drinkTotalQuantity = stats.drinksDelivered;
-  if (stats.cakeTotalQuantity === 0) stats.cakeTotalQuantity = stats.cakeDelivered;
+  if (stats.cakeTotalQuantity === 0)  stats.cakeTotalQuantity  = stats.cakeDelivered;
 
   return stats;
 }

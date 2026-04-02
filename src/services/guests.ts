@@ -45,7 +45,7 @@ export async function createGuest(
 
 export async function updateGuest(
   guestId: string,
-  updates: Partial<Pick<Guest, 'name' | 'phone' | 'group_name' | 'plus_ones' | 'seat_number' | 'food_quota' | 'drink_quota' | 'cake_quota' | 'status'>>
+  updates: Partial<Pick<Guest, 'name' | 'phone' | 'group_name' | 'plus_ones' | 'seat_number' | 'food_quota' | 'drink_quota' | 'cake_quota' | 'status' | 'notes' | 'is_godparent' | 'godparent_photo_url'>>
 ): Promise<Guest> {
   const { data, error } = await supabase
     .from('guests')

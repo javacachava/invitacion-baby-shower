@@ -1,4 +1,5 @@
 import QRCode from 'qrcode';
+import JSZip from 'jszip';
 
 const APP_URL = import.meta.env.VITE_APP_URL || window.location.origin;
 
@@ -62,6 +63,35 @@ export function extractTokenFromUrl(scannedText: string): string | null {
     }
     return null;
   }
+}
+
+/**
+ * Export multiple QR codes as a ZIP file
+ */
+export async function exportQrZip(
+  guests: Array<{ token: string; name: string; group_name?: string | null }>,
+  onProgress?: (done: number, total: number) => void
+): Promise<void> {
+  const zip = new JSZip();
+  for (let i = 0; i < guests.length; i++) {
+    const g = guests[i];
+    const dataUrl = await generateQrDataUrl(g.token);
+    // Strip base64 prefix
+    const base64 = dataUrl.split(',')[1];
+    const safeName = g.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ\s]/g, '').trim();
+    const folder = g.group_name ? g.group_name.replace(/[/\\?%*:|"<>]/g, '-') : 'Sin grupo';
+    zip.folder(folder)!.file(`${safeName}.png`, base64, { base64: true });
+    onProgress?.(i + 1, guests.length);
+  }
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'qr-invitados.zip';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
 }
 
 /**

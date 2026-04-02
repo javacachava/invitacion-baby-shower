@@ -68,7 +68,7 @@ export default function GuestCard({ guest, compact = false }: GuestCardProps) {
       </div>
 
       {/* Redemption badges */}
-      <div className="grid grid-cols-4 gap-1.5 mt-2">
+      <div className="grid grid-cols-2 gap-1 mt-2">
         <RedemptionBadge Icon={ClipboardList} label="Check-in" redeemed={checkIn?.redeemed || false} count={checkIn?.redeemed ? 1 : 0} quota={1} />
         <RedemptionBadge Icon={Utensils}      label="Comida"   redeemed={food?.redeemed    || false} count={redeemedFood}  quota={guest.food_quota}  />
         <RedemptionBadge Icon={GlassWater}    label="Bebida"   redeemed={drink?.redeemed   || false} count={redeemedDrink} quota={guest.drink_quota} />
@@ -83,15 +83,13 @@ function RedemptionBadge({ Icon, label, count, quota }: {
 }) {
   const full = count >= quota;
   return (
-    <div className={`flex flex-col items-center p-2 rounded-xl text-center transition-all
+    <div className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all
       ${full ? 'bg-green-50 border border-green-200' : 'bg-gray-50 border border-gray-100'}`}>
-      <Icon size={14} className={full ? 'text-green-600' : 'text-gray-400'} />
-      <span className={`text-[10px] font-medium mt-0.5 ${full ? 'text-green-700' : 'text-gray-400'}`}>
-        {label}
-      </span>
-      <span className={`text-[10px] mt-0.5 ${full ? 'text-green-600 font-semibold' : 'text-gray-400'}`}>
-        {count}/{quota}
-      </span>
+      <Icon size={14} className={`flex-none ${full ? 'text-green-600' : 'text-gray-400'}`} />
+      <div className="min-w-0">
+        <p className={`text-xs font-medium leading-tight truncate ${full ? 'text-green-700' : 'text-gray-500'}`}>{label}</p>
+        <p className={`text-xs leading-tight ${full ? 'text-green-600 font-semibold' : 'text-gray-400'}`}>{count}/{quota}</p>
+      </div>
     </div>
   );
 }

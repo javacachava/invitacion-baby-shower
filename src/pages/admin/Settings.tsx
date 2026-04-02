@@ -32,7 +32,7 @@ function Inp({
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
-        className="bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-white/30 focus:bg-white/15 transition-all"
+        className="input-admin text-sm"
       />
     </label>
   );
@@ -55,7 +55,7 @@ function TextareaField({
         onChange={e => onChange(e.target.value)}
         rows={rows}
         placeholder={placeholder}
-        className="bg-white/10 border border-white/15 rounded-xl px-3 py-2.5 text-white text-sm placeholder:text-white/30 focus:outline-none focus:border-white/30 focus:bg-white/15 transition-all resize-none"
+        className="input-admin text-sm resize-none"
       />
     </label>
   );
@@ -135,13 +135,13 @@ function Stepper({
         <button
           type="button"
           onClick={() => onChange(Math.max(0, value - 1))}
-          className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all"
+          className="w-11 h-11 rounded-xl bg-white/10 text-white text-lg flex items-center justify-center hover:bg-white/20 transition-all active:bg-white/30"
         >−</button>
-        <span className="text-white font-bold w-6 text-center">{value}</span>
+        <span className="text-white font-bold w-7 text-center text-base">{value}</span>
         <button
           type="button"
           onClick={() => onChange(value + 1)}
-          className="w-8 h-8 rounded-xl bg-white/10 text-white flex items-center justify-center hover:bg-white/20 transition-all"
+          className="w-11 h-11 rounded-xl bg-white/10 text-white text-lg flex items-center justify-center hover:bg-white/20 transition-all active:bg-white/30"
         >+</button>
       </div>
     </div>
@@ -154,7 +154,7 @@ function SaveBtn({ saving, onClick }: { saving: boolean; onClick: () => void }) 
       type="button"
       onClick={onClick}
       disabled={saving}
-      className="w-full py-3 rounded-xl bg-admin-accent text-white font-semibold flex items-center justify-center gap-2 disabled:opacity-50 transition-all hover:bg-admin-accent/90"
+      className="btn-primary w-full disabled:opacity-50"
     >
       <Save size={16} />
       {saving ? 'Guardando...' : 'Guardar cambios'}
@@ -538,7 +538,7 @@ export default function Settings() {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
+              className={`flex items-center gap-1.5 px-4 py-3 rounded-xl text-sm font-semibold whitespace-nowrap transition-all min-h-[44px] ${
                 activeTab === tab.id
                   ? 'bg-admin-accent text-white shadow-lg'
                   : 'bg-white/10 text-white/60 hover:bg-white/15 hover:text-white'
@@ -553,8 +553,8 @@ export default function Settings() {
 
       {/* ── TAB 1: General ─────────────────────────────────────── */}
       {activeTab === 'info' && (
-        <div className="glass-dark rounded-2xl p-5 space-y-4">
-          <p className="text-white text-sm font-semibold">Información general del evento</p>
+        <div className="card-admin rounded-2xl p-5 space-y-4">
+          <p className="section-label">Información general del evento</p>
           <div className="grid grid-cols-2 gap-3">
             <Inp label="Título del evento" value={title} onChange={setTitle} />
             <Inp label="Nombre del bebé" value={babyName} onChange={setBabyName} />
@@ -594,9 +594,9 @@ export default function Settings() {
 
       {/* ── TAB 2: Media ───────────────────────────────────────── */}
       {activeTab === 'media' && (
-        <div className="glass-dark rounded-2xl p-5 space-y-5">
+        <div className="card-admin rounded-2xl p-5 space-y-5">
           <div>
-            <p className="text-white text-sm font-semibold">Fotos del evento</p>
+            <p className="section-label">Fotos del evento</p>
             <p className="text-white/40 text-xs mt-0.5 flex items-center gap-1">
               <span>Requiere bucket</span>
               <code className="text-white/60 bg-white/10 px-1 rounded">event-media</code>
@@ -699,8 +699,8 @@ export default function Settings() {
       {activeTab === 'colors' && (
         <div className="space-y-4">
           {/* Public invitation */}
-          <div className="glass-dark rounded-2xl p-5 space-y-4">
-            <p className="text-white text-sm font-semibold">Invitación pública</p>
+          <div className="card-admin rounded-2xl p-5 space-y-4">
+            <p className="section-label">Invitación pública</p>
             <ColorRow label="Color primario" value={colorPrimary} onChange={setColorPrimary} />
             <ColorRow label="Color secundario" value={colorSecondary} onChange={setColorSecondary} />
             <ColorRow label="Color acento" value={colorAccent} onChange={setColorAccent} />
@@ -708,8 +708,8 @@ export default function Settings() {
           </div>
 
           {/* Admin panel */}
-          <div className="glass-dark rounded-2xl p-5 space-y-4">
-            <p className="text-white text-sm font-semibold">Panel admin</p>
+          <div className="card-admin rounded-2xl p-5 space-y-4">
+            <p className="section-label">Panel admin</p>
             <ColorRow label="Color acento admin" value={adminColorAccent} onChange={setAdminColorAccent} />
           </div>
 
@@ -745,9 +745,9 @@ export default function Settings() {
       {activeTab === 'quotas' && (
         <div className="space-y-4">
           {/* Per-person quotas */}
-          <div className="glass-dark rounded-2xl p-5 space-y-4">
+          <div className="card-admin rounded-2xl p-5 space-y-4">
             <div>
-              <p className="text-white text-sm font-semibold">Cuotas por persona</p>
+              <p className="section-label">Cuotas por persona</p>
               <p className="text-white/40 text-xs mt-0.5 leading-relaxed">
                 Unidades asignadas por persona (invitado + acompañantes) al agregar o recalcular.
               </p>
@@ -767,8 +767,8 @@ export default function Settings() {
           </div>
 
           {/* Seats */}
-          <div className="glass-dark rounded-2xl p-5 space-y-4">
-            <p className="text-white text-sm font-semibold">Asientos</p>
+          <div className="card-admin rounded-2xl p-5 space-y-4">
+            <p className="section-label">Asientos</p>
             <label className="flex flex-col gap-1">
               <span className="text-white/60 text-xs font-medium">Total de sillas</span>
               <input
@@ -811,8 +811,8 @@ export default function Settings() {
 
       {/* ── TAB 5: Welcome ─────────────────────────────────────── */}
       {activeTab === 'welcome' && (
-        <div className="glass-dark rounded-2xl p-5 space-y-4">
-          <p className="text-white text-sm font-semibold">Pantalla de bienvenida</p>
+        <div className="card-admin rounded-2xl p-5 space-y-4">
+          <p className="section-label">Pantalla de bienvenida</p>
 
           <Toggle
             label="Mostrar pantalla de bienvenida"
@@ -862,8 +862,8 @@ export default function Settings() {
 
       {/* ── TAB 6: Visibility ──────────────────────────────────── */}
       {activeTab === 'visibility' && (
-        <div className="glass-dark rounded-2xl p-5 space-y-4">
-          <p className="text-white text-sm font-semibold">Visibilidad de secciones</p>
+        <div className="card-admin rounded-2xl p-5 space-y-4">
+          <p className="section-label">Visibilidad de secciones</p>
 
           <Toggle
             label="Galería de fotos"

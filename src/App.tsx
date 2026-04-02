@@ -8,6 +8,8 @@ import Activity from './pages/admin/Activity';
 import Guests from './pages/admin/Guests';
 import Seats from './pages/admin/Seats';
 import Settings from './pages/admin/Settings';
+import BotPage from './pages/admin/Bot';
+import LivePage from './pages/admin/Live';
 import AdminLayout from './components/AdminLayout';
 import { isAuthBypassEnabled } from './lib/supabase';
 
@@ -26,6 +28,8 @@ function App() {
           <Route path="seats" element={<Seats />} />
           <Route path="activity" element={<Activity />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="bot" element={<BotPage />} />
+          <Route path="live" element={<LivePage />} />
           {/* Legacy redirects */}
           <Route path="checkin" element={<Navigate to="/admin/scan" replace />} />
           <Route path="redemptions" element={<Navigate to="/admin/scan" replace />} />

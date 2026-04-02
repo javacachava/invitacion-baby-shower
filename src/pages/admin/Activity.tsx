@@ -53,8 +53,20 @@ export default function Activity() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="animate-pulse-soft text-white/50 text-sm">Cargando...</div>
+      <div className="animate-fade-in space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="skeleton h-8 w-28 rounded-xl" />
+          <div className="skeleton w-11 h-11 rounded-xl" />
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {[0,1,2].map(i => <div key={i} className="skeleton h-16 rounded-xl" />)}
+        </div>
+        <div className="flex gap-2">
+          {[0,1,2,3].map(i => <div key={i} className="skeleton h-11 w-24 rounded-xl" />)}
+        </div>
+        <div className="space-y-2">
+          {[0,1,2,3,4].map(i => <div key={i} className="skeleton h-16 rounded-2xl" />)}
+        </div>
       </div>
     );
   }
@@ -67,8 +79,8 @@ export default function Activity() {
         <button
           onClick={() => load(true)}
           disabled={refreshing}
-          className="p-2.5 rounded-xl bg-white/5 border border-white/10 text-white/50
-                     hover:text-white hover:bg-white/10 transition-all disabled:opacity-30"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-white/60
+                     hover:text-white hover:bg-white/10 active:scale-95 transition-all disabled:opacity-30"
         >
           <RefreshCw size={16} className={refreshing ? 'animate-spin' : ''} />
         </button>
@@ -78,15 +90,15 @@ export default function Activity() {
       <div className="grid grid-cols-3 gap-2">
         <div className="glass-dark rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-green-400">{counts.rsvp_confirmed}</p>
-          <p className="text-[10px] text-white/40 mt-0.5">Confirmaron</p>
+          <p className="text-xs text-white/60 mt-0.5">Confirmaron</p>
         </div>
         <div className="glass-dark rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-red-400">{counts.rsvp_declined}</p>
-          <p className="text-[10px] text-white/40 mt-0.5">Declinaron</p>
+          <p className="text-xs text-white/60 mt-0.5">Declinaron</p>
         </div>
         <div className="glass-dark rounded-xl p-3 text-center">
           <p className="text-2xl font-bold text-blue-400">{counts.checked_in}</p>
-          <p className="text-[10px] text-white/40 mt-0.5">Check-in</p>
+          <p className="text-xs text-white/60 mt-0.5">Check-in</p>
         </div>
       </div>
 
@@ -101,13 +113,13 @@ export default function Activity() {
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border min-h-[44px] active:scale-95
               ${filter === f.key
                 ? 'bg-admin-accent/20 text-admin-accent border-admin-accent/30'
-                : 'bg-white/5 text-white/40 border-white/10 hover:bg-white/10 hover:text-white/60'
+                : 'bg-white/5 text-white/55 border-white/10 hover:bg-white/10 hover:text-white/75'
               }`}
           >
-            {f.label} ({counts[f.key]})
+            {f.label} <span className="opacity-60 text-xs">({counts[f.key]})</span>
           </button>
         ))}
       </div>
@@ -130,11 +142,11 @@ export default function Activity() {
                   <div className="flex items-center gap-2 mt-0.5">
                     <p className={`text-xs ${m.color}`}>{m.label}</p>
                     {item.groupName && (
-                      <span className="text-white/30 text-[10px]">· {item.groupName}</span>
+                      <span className="text-white/55 text-xs truncate max-w-[100px]">· {item.groupName}</span>
                     )}
                   </div>
                 </div>
-                <p className="text-white/30 text-[10px] flex-none text-right">{formatDate(item.timestamp)}</p>
+                <p className="text-white/55 text-xs flex-none text-right">{formatDate(item.timestamp)}</p>
               </div>
             );
           })}
