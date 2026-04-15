@@ -44,7 +44,9 @@ export default function AdminLayout() {
       setEventName(ev.title || '');
       const gs = await fetchAllGuests(ev.id);
       setPendingCount(gs.filter(g => g.status === 'invited').length);
-    } catch { /* silent */ }
+    } catch (err) {
+      if (import.meta.env.DEV) console.warn('loadMeta failed', err);
+    }
   }
 
   useEffect(() => { checkAuth(); }, [checkAuth]);

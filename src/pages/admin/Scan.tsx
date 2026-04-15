@@ -90,7 +90,9 @@ export default function Scan() {
     try {
       const refreshed = await fetchGuestByToken(guest.token);
       setGuest(refreshed);
-    } catch { /* silent */ }
+    } catch (err) {
+      if (import.meta.env.DEV) console.warn('refreshGuest failed', err);
+    }
   }
 
   function resetScan() {
@@ -107,7 +109,9 @@ export default function Scan() {
       const ev = await fetchDefaultEvent();
       const gs = await fetchAllGuests(ev.id);
       setAllGuests(gs);
-    } catch { /* silent */ } finally {
+    } catch (err) {
+      notifyList(err instanceof Error ? err.message : 'No se pudo cargar la lista.', false);
+    } finally {
       setListLoading(false);
     }
   }

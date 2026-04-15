@@ -112,7 +112,7 @@ export default function Guests() {
       setEvent(ev);
       setGuests(await fetchAllGuests(ev.id));
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
     } finally {
       setLoading(false);
     }
@@ -203,9 +203,12 @@ export default function Guests() {
     ].join(',')).join('\n');
     const blob = new Blob(['\ufeff' + header + rows], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = 'invitados.csv'; a.click();
-    URL.revokeObjectURL(url);
+    try {
+      const a = document.createElement('a');
+      a.href = url; a.download = 'invitados.csv'; a.click();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   }
 
   function openWhatsApp(g: GuestWithRedemptions) {
