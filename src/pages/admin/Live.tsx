@@ -86,7 +86,7 @@ export default function LivePage() {
       setTotalCapacity(confirmedPeople);
       setLastRefresh(new Date());
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
     } finally {
       setLoading(false);
       setRefreshing(false);

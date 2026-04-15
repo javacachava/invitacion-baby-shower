@@ -34,7 +34,7 @@ export default function Activity() {
       const data = await fetchActivity(ev.id);
       setItems(data);
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
     } finally {
       setLoading(false);
       setRefreshing(false);

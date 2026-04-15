@@ -372,7 +372,7 @@ export default function Settings() {
       const guests = await fetchAllGuests(ev.id);
       setSeatCount(guests.filter(g => g.seat_number != null).length);
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
       notify('Error al cargar la configuración', false);
     } finally {
       setLoading(false);
@@ -394,7 +394,7 @@ export default function Settings() {
       notify('Cambios guardados');
       await load();
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
       notify('Error al guardar', false);
     } finally {
       setSaving(false);

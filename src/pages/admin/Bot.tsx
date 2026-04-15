@@ -642,7 +642,7 @@ export default function BotPage() {
       botRef.current = buildBot(ev, st, gs, ctxRef.current);
       return { ev, st, gs };
     } catch (err) {
-      console.error(err);
+      if (import.meta.env.DEV) console.error(err);
       return null;
     }
   }, []);

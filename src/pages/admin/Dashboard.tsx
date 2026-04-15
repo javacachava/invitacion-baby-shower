@@ -103,7 +103,7 @@ export default function Dashboard() {
       setActivity(act.slice(0, 8));
       setGuests(gs);
       setLastSec(0);
-    } catch (err) { console.error(err); }
+    } catch (err) { if (import.meta.env.DEV) console.error(err); }
     finally { setLoading(false); setRefreshing(false); }
   }, []);
 
