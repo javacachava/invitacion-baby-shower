@@ -13,6 +13,7 @@ import { generateQrDataUrl } from '../../lib/qr';
 import { useScrollReveal, useCountdown } from '../../hooks/useAnimations';
 import WelcomeScreen from '../../components/WelcomeScreen';
 import { applyEventColors } from '../../lib/eventColors';
+import { safeUrl } from '../../lib/safeUrl';
 import type { GuestWithRedemptions, Event } from '../../types';
 
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '+50375398164';
@@ -29,6 +30,7 @@ export default function PassPage() {
   const [error, setError] = useState<string | null>(null);
   const [rsvpDone, setRsvpDone] = useState(false);
   const [rsvpLoading, setRsvpLoading] = useState(false);
+  const [rsvpError, setRsvpError] = useState<string | null>(null);
   const passRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const [showWelcome, setShowWelcome] = useState(() =>
@@ -76,12 +78,16 @@ export default function PassPage() {
   async function handleRsvp(confirmed: boolean) {
     if (!token) return;
     setRsvpLoading(true);
+    setRsvpError(null);
     try {
       await confirmRsvp(token, confirmed);
       setRsvpDone(true);
       if (guest) setGuest({ ...guest, rsvp_confirmed: confirmed, status: confirmed ? 'confirmed' : 'declined' });
-    } catch { /* silent */ }
-    finally { setRsvpLoading(false); }
+    } catch (err) {
+      setRsvpError(err instanceof Error ? err.message : 'No se pudo confirmar. Intenta de nuevo.');
+    } finally {
+      setRsvpLoading(false);
+    }
   }
 
   async function handleShare() {
@@ -100,9 +106,12 @@ export default function PassPage() {
         await navigator.share({ title: event?.title || 'Baby Shower', files: [file] });
       } else {
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'mi-invitacion.png'; a.click();
-        URL.revokeObjectURL(url);
+        try {
+          const a = document.createElement('a');
+          a.href = url; a.download = 'mi-invitacion.png'; a.click();
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       }
     } catch { /* cancelled */ }
   }
@@ -180,7 +189,7 @@ export default function PassPage() {
       <section className="relative min-h-[100svh] flex flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroImage} alt={event.parents_names || ''} className="w-full h-full object-cover object-top"
-            onError={e => { const t = e.currentTarget; if (!t.dataset.retry) { t.dataset.retry='1'; setTimeout(() => { t.src = heroImage + '?r=' + Date.now(); }, 1500); } }} />
+            onError={e => { const t = e.currentTarget; if (t.dataset.retry !== '1') { t.dataset.retry='1'; setTimeout(() => { t.src = heroImage + '?r=' + Date.now(); }, 1500); } }} />
           <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-pastel-pearl/60 to-pastel-pearl/95" />
         </div>
 
@@ -227,9 +236,9 @@ export default function PassPage() {
           <h2 className="text-2xl text-text-primary font-family-heading">{event.parents_names}</h2>
 
           <div className="mt-8 flex justify-center gap-3">
-            <img src={parentsImg1} alt={event.parents_names || ''} className="w-[42vw] max-w-[176px] aspect-[4/5] object-cover object-top rounded-xl shadow-card"
+            <img src={parentsImg1} alt={event.parents_names || 'Padres'} loading="lazy" className="w-[42vw] max-w-[176px] aspect-[4/5] object-cover object-top rounded-xl shadow-card"
               onError={e => { const t = e.currentTarget; if (!t.dataset.retry) { t.dataset.retry='1'; setTimeout(() => { t.src = parentsImg1 + '?r=' + Date.now(); }, 1500); } }} />
-            <img src={parentsImg2} alt={event.parents_names || ''} className="w-[42vw] max-w-[176px] aspect-[4/5] object-cover object-top rounded-xl shadow-card"
+            <img src={parentsImg2} alt={event.parents_names || 'Padres'} loading="lazy" className="w-[42vw] max-w-[176px] aspect-[4/5] object-cover object-top rounded-xl shadow-card"
               onError={e => { const t = e.currentTarget; if (!t.dataset.retry) { t.dataset.retry='1'; setTimeout(() => { t.src = parentsImg2 + '?r=' + Date.now(); }, 1500); } }} />
           </div>
 
@@ -259,6 +268,7 @@ export default function PassPage() {
                 <img
                   src={guest.godparent_photo_url}
                   alt={guest.name}
+                  loading="lazy"
                   className="w-[46vw] max-w-[192px] aspect-[6/7] object-cover object-top rounded-2xl shadow-elevated"
                   style={{ border: '4px solid #f59e0b' }}
                 />
@@ -316,7 +326,7 @@ export default function PassPage() {
             <div className="grid grid-cols-2 gap-2.5">
               {galleryPhotos.map((url, i) => (
                 <div key={i} className={`${i === 0 || i === galleryPhotos.length - 1 ? 'col-span-2' : ''} rounded-xl overflow-hidden group cursor-pointer shadow-sm`}>
-                  <img src={url} alt="" className={`w-full object-cover object-top transition-transform duration-700 group-hover:scale-105 ${i === 0 || i === galleryPhotos.length - 1 ? 'aspect-[16/9]' : 'aspect-[4/5]'}`}
+                  <img src={url} alt={`Foto ${i + 1} del evento`} loading="lazy" className={`w-full object-cover object-top transition-transform duration-700 group-hover:scale-105 ${i === 0 || i === galleryPhotos.length - 1 ? 'aspect-[16/9]' : 'aspect-[4/5]'}`}
                     onError={e => { const t = e.currentTarget; if (!t.dataset.retry) { t.dataset.retry='1'; setTimeout(() => { t.src = url + '?r=' + Date.now(); }, 1500); } }} />
                 </div>
               ))}
@@ -330,9 +340,9 @@ export default function PassPage() {
                 { src: '/images/galeria4.jpeg', aspect: 'aspect-square', span: '' },
                 { src: '/images/galeria5.png',  aspect: 'aspect-square', span: '' },
                 { src: '/images/galeria6.jpeg', aspect: 'aspect-[16/9]', span: 'col-span-2 mt-1' },
-              ].map(({ src, aspect, span }) => (
+              ].map(({ src, aspect, span }, i) => (
                 <div key={src} className={`${span} rounded-xl overflow-hidden group cursor-pointer shadow-sm`}>
-                  <img src={src} alt="" className={`w-full ${aspect} object-cover object-top transition-transform duration-700 group-hover:scale-105`} />
+                  <img src={src} alt={`Foto ${i + 1} del evento`} loading="lazy" className={`w-full ${aspect} object-cover object-top transition-transform duration-700 group-hover:scale-105`} />
                 </div>
               ))}
             </div>
@@ -342,7 +352,7 @@ export default function PassPage() {
       )}
 
       {/* ── 6. PLAYLIST ───────────────────────── */}
-      {event.show_playlist !== false && event.playlist_url && (
+      {event.show_playlist !== false && safeUrl(event.playlist_url) && (
         <section className="py-20 px-6 bg-pastel-warm">
           <div className="max-w-sm mx-auto text-center reveal">
             <div className="flex items-center justify-center mb-4 text-accent"><Music2 size={28} strokeWidth={1.5} /></div>
@@ -350,7 +360,7 @@ export default function PassPage() {
             <p className="text-text-secondary mt-4 mb-6 text-sm leading-relaxed">
               Escucha la musica que sonara en el Baby Shower.
             </p>
-            <SpotifyEmbed url={event.playlist_url} />
+            <SpotifyEmbed url={event.playlist_url!} />
           </div>
         </section>
       )}
@@ -484,6 +494,11 @@ export default function PassPage() {
                 className="w-full py-4 rounded-xl border border-gray-200 text-text-secondary font-medium hover:bg-surface-dim transition-all duration-300 disabled:opacity-50">
                 No podré asistir
               </button>
+              {rsvpError && (
+                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3" role="alert">
+                  {rsvpError}
+                </p>
+              )}
             </div>
           )}
         </div>

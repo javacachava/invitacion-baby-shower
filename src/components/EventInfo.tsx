@@ -1,4 +1,5 @@
 import type { Event } from '../types';
+import { safeUrl } from '../lib/safeUrl';
 
 interface EventInfoProps {
   event: Event;
@@ -18,6 +19,11 @@ export default function EventInfo({ event, compact = false }: EventInfoProps) {
     minute: '2-digit',
   });
 
+  const mapsHref = safeUrl(event.location_maps_url);
+  const giftHref = safeUrl(event.gift_list_url);
+  const playlistHref = safeUrl(event.playlist_url);
+  const photosHref = safeUrl(event.photos_album_url);
+
   return (
     <div className={`${compact ? '' : 'space-y-4'}`}>
       {/* Date & Time */}
@@ -34,9 +40,9 @@ export default function EventInfo({ event, compact = false }: EventInfoProps) {
         <span className="text-xl">📍</span>
         <div>
           <p className="font-semibold text-text-primary">{event.location_name}</p>
-          {event.location_maps_url && (
+          {mapsHref && (
             <a
-              href={event.location_maps_url}
+              href={mapsHref}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-blue-500 hover:text-blue-700 underline decoration-dotted transition-colors"
@@ -50,15 +56,9 @@ export default function EventInfo({ event, compact = false }: EventInfoProps) {
       {/* Links */}
       {!compact && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-          {event.gift_list_url && (
-            <LinkButton href={event.gift_list_url} emoji="🎁" label="Mesa de regalos" />
-          )}
-          {event.playlist_url && (
-            <LinkButton href={event.playlist_url} emoji="🎵" label="Playlist" />
-          )}
-          {event.photos_album_url && (
-            <LinkButton href={event.photos_album_url} emoji="📸" label="Álbum de fotos" />
-          )}
+          {giftHref && <LinkButton href={giftHref} emoji="🎁" label="Mesa de regalos" />}
+          {playlistHref && <LinkButton href={playlistHref} emoji="🎵" label="Playlist" />}
+          {photosHref && <LinkButton href={photosHref} emoji="📸" label="Álbum de fotos" />}
         </div>
       )}
     </div>

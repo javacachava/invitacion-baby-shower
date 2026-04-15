@@ -28,3 +28,9 @@ dist-ssr
 .env.local
 .service_role_key
 .vercel
+
+# Data files with PII
+*.csv
+
+# Android build artifacts
+android/

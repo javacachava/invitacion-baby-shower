@@ -103,14 +103,10 @@ export async function updateGuestCheckIn(guestId: string): Promise<void> {
 }
 
 export async function confirmRsvp(token: string, confirmed: boolean): Promise<void> {
-  const { error } = await supabase
-    .from('guests')
-    .update({
-      rsvp_confirmed: confirmed,
-      rsvp_confirmed_at: new Date().toISOString(),
-      status: confirmed ? 'confirmed' : 'declined',
-    })
-    .eq('token', token);
+  const { error } = await supabase.rpc('rsvp_by_token', {
+    p_token: token,
+    p_confirmed: confirmed,
+  });
   if (error) throw error;
 }
 
@@ -130,37 +126,14 @@ export async function batchRecalculateQuotas(
   drinkPerPerson: number,
   cakePerPerson: number
 ): Promise<number> {
-  const { data, error } = await supabase
-    .from('guests')
-    .select('id, plus_ones, redemptions(type, redeemed)')
-    .eq('event_id', eventId);
-
+  const { data, error } = await supabase.rpc('recalc_quotas', {
+    p_event_id: eventId,
+    p_food_per_person: foodPerPerson,
+    p_drink_per_person: drinkPerPerson,
+    p_cake_per_person: cakePerPerson,
+  });
   if (error) throw error;
-
-  const guests = (data || []) as Array<{
-    id: string;
-    plus_ones: number;
-    redemptions: Array<{ type: string; redeemed: boolean }>;
-  }>;
-
-  const eligible = guests.filter(g => !g.redemptions?.some(r => r.redeemed));
-
-  let count = 0;
-  for (const g of eligible) {
-    const total = g.plus_ones + 1;
-    const { error: upErr } = await supabase
-      .from('guests')
-      .update({
-        food_quota: total * foodPerPerson,
-        drink_quota: total * drinkPerPerson,
-        cake_quota: total * cakePerPerson,
-      })
-      .eq('id', g.id);
-    if (upErr) throw upErr;
-    count++;
-  }
-
-  return count;
+  return (data as number) ?? 0;
 }
 
 export async function fetchActivity(eventId: string): Promise<import('../types').ActivityItem[]> {
