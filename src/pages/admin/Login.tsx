@@ -7,6 +7,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -96,14 +97,26 @@ export default function Login() {
               </div>
               <input
                 id="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
                 placeholder="Contraseña"
-                className="w-full bg-surface-container-highest/80 backdrop-blur-md text-on-surface placeholder:text-outline border-none rounded-xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all text-center tracking-[0.2em] font-medium"
+                className={`w-full bg-surface-container-highest/80 backdrop-blur-md text-on-surface placeholder:text-outline border-none rounded-xl py-4 pl-12 pr-12 focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all text-center font-medium ${
+                  !showPassword && password.length > 0 ? 'tracking-[0.2em]' : ''
+                }`}
               />
+              <button
+                type="button"
+                className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                onClick={() => setShowPassword(!showPassword)}
+                tabIndex={-1}
+              >
+                <span className="material-symbols-outlined text-outline hover:text-primary transition-colors">
+                  {showPassword ? 'visibility_off' : 'visibility'}
+                </span>
+              </button>
             </div>
 
             {error && (
