@@ -32,24 +32,66 @@
   --color-text-muted:      #A8A29E;
   --color-text-inverse:    #ffffff;
 
-  /* ── Admin Dark Theme (Premium) ── */
-  --color-admin-bg:        #080C14;
-  --color-admin-bg2:       #0E1420;
-  --color-admin-surface:   #121828;
-  --color-admin-surface2:  #1A2235;
-  --color-admin-border:    rgba(255,255,255,0.07);
-  --color-admin-border2:   rgba(255,255,255,0.12);
+  /* ── Admin Dark Theme (Stitch M3) ── */
+  /* Surfaces */
+  --color-admin-bg:                 #0b1326;
+  --color-admin-bg2:                #131b2e;
+  --color-admin-surface:            #131b2e;
+  --color-admin-surface2:           #222a3d;
+  --color-admin-border:             rgba(255,255,255,0.07);
+  --color-admin-border2:            rgba(255,255,255,0.12);
 
-  /* Accent: Rose Gold → deep coral */
-  --color-admin-accent:       #D4826A;
-  --color-admin-accent-hover: #C27060;
-  --color-admin-accent-dim:   rgba(212, 130, 106, 0.12);
-  --color-admin-accent-glow:  rgba(212, 130, 106, 0.25);
+  --color-surface:                  #0b1326;
+  --color-surface-dim:              #0b1326;
+  --color-surface-bright:           #31394d;
+  --color-surface-container-lowest: #060e20;
+  --color-surface-container-low:    #131b2e;
+  --color-surface-container:        #171f33;
+  --color-surface-container-high:   #222a3d;
+  --color-surface-container-highest:#2d3449;
+  --color-surface-variant:          #2d3449;
 
-  /* Text */
-  --color-admin-text:      #EDE8E3;
-  --color-admin-text2:     #A8A29E;
-  --color-admin-text3:     #6B6560;
+  /* Primary (terracota Stitch) */
+  --color-primary:                  #f4ba9c;
+  --color-primary-container:        #b9856a;
+  --color-on-primary:               #4b2712;
+  --color-on-primary-container:     #43210c;
+  --color-on-primary-fixed:         #311302;
+  --color-on-primary-fixed-variant: #653d26;
+  --color-primary-fixed:            #ffdbca;
+  --color-primary-fixed-dim:        #f4ba9c;
+
+  /* Accent (back-compat with admin-accent = primary) */
+  --color-admin-accent:             #f4ba9c;
+  --color-admin-accent-hover:       #b9856a;
+  --color-admin-accent-dim:         rgba(244, 186, 156, 0.12);
+  --color-admin-accent-glow:        rgba(244, 186, 156, 0.25);
+
+  /* Secondary / Tertiary */
+  --color-secondary:                #fcba66;
+  --color-secondary-container:      #825100;
+  --color-on-secondary:              #472a00;
+  --color-on-secondary-container:   #ffcc90;
+  --color-tertiary:                 #ffb0cd;
+  --color-tertiary-container:       #f751a1;
+  --color-on-tertiary:              #640039;
+  --color-on-tertiary-container:    #570032;
+
+  /* Text / on-surface */
+  --color-on-surface:               #dae2fd;
+  --color-on-surface-variant:       #d6c3ba;
+  --color-on-background:            #dae2fd;
+  --color-outline:                  #9e8d86;
+  --color-outline-variant:          #51443e;
+  --color-admin-text:               #dae2fd;
+  --color-admin-text2:              #d6c3ba;
+  --color-admin-text3:              #9e8d86;
+
+  /* Error */
+  --color-error:                    #ffb4ab;
+  --color-error-container:          #93000a;
+  --color-on-error:                 #690005;
+  --color-on-error-container:       #ffdad6;
 
   /* Status colors (richer) */
   --color-success:         #4ADE80;
@@ -63,16 +105,213 @@
   --color-success-light:   #EFF6EC;
 
   /* ── Fonts ── */
-  --font-family-heading: 'Playfair Display', 'Georgia', serif;
-  --font-family-body:    'Poppins', 'Inter', sans-serif;
+  --font-family-heading: 'Noto Serif', 'Georgia', serif;
+  --font-family-body:    'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-family-headline:'Noto Serif', 'Georgia', serif;
+  --font-family-label:   'Plus Jakarta Sans', 'Inter', sans-serif;
 
   /* ── Shadows ── */
   --shadow-soft:     0 1px 8px rgba(0,0,0,0.04);
   --shadow-card:     0 2px 16px rgba(0,0,0,0.06);
   --shadow-elevated: 0 8px 32px rgba(0,0,0,0.10);
-  --shadow-glow:     0 0 24px rgba(212, 130, 106, 0.18);
-  --shadow-glow-lg:  0 0 48px rgba(212, 130, 106, 0.22);
+  --shadow-glow:     0 0 24px rgba(244, 186, 156, 0.18);
+  --shadow-glow-lg:  0 0 48px rgba(244, 186, 156, 0.22);
 }
+
+/* ============================================================
+   Admin Dark Premium Override (purple/teal, sans-only)
+   Scoped to `.admin-root` so public pages keep the warm brand.
+   Every existing M3 token is remapped to the new palette —
+   utility classes like `bg-surface-container`, `text-primary`,
+   `border-outline-variant` keep working unchanged.
+   ============================================================ */
+.admin-root {
+  /* Surfaces (base → elevated → muted) */
+  --color-admin-bg:                 #0A0A0F;
+  --color-admin-bg2:                #111118;
+  --color-admin-surface:            #111118;
+  --color-admin-surface2:           #1A1A24;
+  --color-admin-border:             rgba(255,255,255,0.06);
+  --color-admin-border2:            rgba(255,255,255,0.10);
+
+  --color-surface:                  #0A0A0F;
+  --color-surface-dim:              #0A0A0F;
+  --color-surface-bright:           #22222E;
+  --color-surface-container-lowest: #07070C;
+  --color-surface-container-low:    #111118;
+  --color-surface-container:        #14141D;
+  --color-surface-container-high:   #1A1A24;
+  --color-surface-container-highest:#22222E;
+  --color-surface-variant:          #22222E;
+  --color-background:               #0A0A0F;
+
+  /* Primary (purple #7C6AF7) */
+  --color-primary:                  #7C6AF7;
+  --color-primary-container:        #5B48D9;
+  --color-on-primary:               #FFFFFF;
+  --color-on-primary-container:     #E8E3FF;
+  --color-on-primary-fixed:         #1A0D4D;
+  --color-on-primary-fixed-variant: #3B2B94;
+  --color-primary-fixed:            #E8E3FF;
+  --color-primary-fixed-dim:        #B8A9FF;
+
+  /* Accent (admin-accent = primary) */
+  --color-admin-accent:             #7C6AF7;
+  --color-admin-accent-hover:       #5B48D9;
+  --color-admin-accent-dim:         rgba(124,106,247,0.12);
+  --color-admin-accent-glow:        rgba(124,106,247,0.28);
+
+  /* Secondary (teal #4FC4A1) */
+  --color-secondary:                #4FC4A1;
+  --color-secondary-container:      #2B7A63;
+  --color-on-secondary:              #06251B;
+  --color-on-secondary-container:   #B8EED8;
+  --color-secondary-fixed:          #B8EED8;
+  --color-secondary-fixed-dim:      #4FC4A1;
+
+  /* Tertiary (reuse teal family for highlights) */
+  --color-tertiary:                 #4FC4A1;
+  --color-tertiary-container:       #7C6AF7;
+  --color-tertiary-fixed:           #E8E3FF;
+  --color-tertiary-fixed-dim:       #B8A9FF;
+  --color-on-tertiary:              #06251B;
+  --color-on-tertiary-container:    #E8E3FF;
+
+  /* Text */
+  --color-on-surface:               #F0EFFF;
+  --color-on-surface-variant:       #A09FBC;
+  --color-on-background:            #F0EFFF;
+  --color-outline:                  #5E5D7A;
+  --color-outline-variant:          rgba(255,255,255,0.10);
+  --color-admin-text:               #F0EFFF;
+  --color-admin-text2:              #A09FBC;
+  --color-admin-text3:              #5E5D7A;
+
+  /* Error (amber warning / red danger) */
+  --color-error:                    #E84040;
+  --color-error-container:          #5A0E0E;
+  --color-on-error:                 #FFFFFF;
+  --color-on-error-container:       #FFD4D4;
+
+  /* Status colors (aligned with palette) */
+  --color-success:        #4FC4A1;
+  --color-success-dim:    rgba(79,196,161,0.14);
+  --color-warning:        #F5A623;
+  --color-warning-dim:    rgba(245,166,35,0.14);
+  --color-danger:         #E84040;
+  --color-danger-dim:     rgba(232,64,64,0.14);
+  --color-info:           #7C6AF7;
+  --color-info-dim:       rgba(124,106,247,0.14);
+
+  /* Typography — sans only inside admin */
+  --font-family-heading:  'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-family-headline: 'Plus Jakarta Sans', 'Inter', sans-serif;
+
+  /* Shadow glow tuned to new accent */
+  --shadow-glow:     0 0 24px rgba(124,106,247,0.20);
+  --shadow-glow-lg:  0 0 48px rgba(124,106,247,0.26);
+
+  background: var(--color-admin-bg);
+  color: var(--color-admin-text);
+}
+
+/* Admin typography overrides — serif headlines → sans */
+.admin-root h1,
+.admin-root h2,
+.admin-root h3,
+.admin-root h4,
+.admin-root h5,
+.admin-root h6,
+.admin-root .font-headline,
+.admin-root .font-serif {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif !important;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Admin scrollbar — purple */
+.admin-root ::-webkit-scrollbar-thumb       { background: rgba(124,106,247,0.40); }
+.admin-root ::-webkit-scrollbar-thumb:hover { background: rgba(124,106,247,0.65); }
+
+/* Admin glass — recalibrated over near-black */
+.admin-root .glass-dark {
+  background: rgba(17,17,24,0.85);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.admin-root .glass-dark-hover {
+  background: rgba(26,26,36,0.92);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+.admin-root .glass-accent {
+  background: rgba(124,106,247,0.10);
+  border: 1px solid rgba(124,106,247,0.20);
+}
+
+/* Admin button primary — purple gradient */
+.admin-root .btn-primary {
+  background: linear-gradient(135deg, #7C6AF7 0%, #5B48D9 100%);
+  box-shadow: 0 4px 16px rgba(124,106,247,0.30);
+}
+.admin-root .btn-primary:hover { box-shadow: 0 6px 20px rgba(124,106,247,0.40); }
+.admin-root .btn-primary:active { opacity: 0.9; }
+
+/* Admin input focus — purple ring */
+.admin-root .input-admin:focus {
+  border-color: rgba(124,106,247,0.50);
+  background: rgba(255,255,255,0.07);
+  box-shadow: 0 0 0 3px rgba(124,106,247,0.12);
+}
+
+/* Admin gradient bg — purple ambient */
+.admin-root.gradient-admin,
+.admin-root .gradient-admin {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124,106,247,0.10) 0%, transparent 60%),
+    linear-gradient(160deg, #0A0A0F 0%, #111118 50%, #14141D 100%);
+}
+
+/* Admin glow keyframes override */
+.admin-root .animate-glow {
+  animation: glowPulseAdmin 3s ease-in-out infinite;
+}
+@keyframes glowPulseAdmin {
+  0%,100% { box-shadow: 0 0 16px rgba(124,106,247,0.18); }
+  50%     { box-shadow: 0 0 32px rgba(124,106,247,0.34); }
+}
+
+/* Admin live-dot — keep teal success */
+.admin-root .live-dot {
+  background: #4FC4A1;
+  box-shadow: 0 0 0 0 rgba(79,196,161,0.40);
+  animation: livePulseAdmin 2s infinite;
+}
+@keyframes livePulseAdmin {
+  0%  { box-shadow: 0 0 0 0 rgba(79,196,161,0.5); }
+  70% { box-shadow: 0 0 0 8px rgba(79,196,161,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(79,196,161,0); }
+}
+
+/* Admin scan-pulse — purple */
+.admin-root .scan-pulse {
+  animation: scanPulseAdmin 1.8s ease-in-out infinite;
+}
+@keyframes scanPulseAdmin {
+  0%  { box-shadow: 0 0 0 0 rgba(124,106,247,0.45); }
+  70% { box-shadow: 0 0 0 18px rgba(124,106,247,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(124,106,247,0); }
+}
+
+/* Admin accent-tinted surfaces — purple */
+.admin-root .card-admin-accent {
+  background: rgba(124,106,247,0.08);
+  border: 1px solid rgba(124,106,247,0.20);
+}
+.admin-root .badge-accent {
+  background: var(--color-admin-accent-dim);
+  color: var(--color-admin-accent);
+  border: 1px solid rgba(124,106,247,0.28);
+}
+
 
 /* ============================================================
    Base
@@ -112,38 +351,38 @@
     border: 1px solid rgba(255,255,255,0.55);
   }
   .glass-dark {
-    background: rgba(18, 24, 40, 0.85);
+    background: rgba(19, 27, 46, 0.85);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     border: 1px solid rgba(255,255,255,0.07);
   }
   .glass-dark-hover {
-    background: rgba(26, 34, 53, 0.90);
+    background: rgba(23, 31, 51, 0.92);
     backdrop-filter: blur(24px) saturate(160%);
     -webkit-backdrop-filter: blur(24px) saturate(160%);
     border: 1px solid rgba(255,255,255,0.10);
   }
   .glass-accent {
-    background: rgba(212, 130, 106, 0.10);
+    background: rgba(244, 186, 156, 0.10);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(212, 130, 106, 0.20);
+    border: 1px solid rgba(244, 186, 156, 0.20);
   }
 
   /* ── Admin gradient backgrounds ── */
   .gradient-admin {
     background:
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(212,130,106,0.08) 0%, transparent 60%),
-      linear-gradient(160deg, #080C14 0%, #0E1420 50%, #111827 100%);
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(244,186,156,0.08) 0%, transparent 60%),
+      linear-gradient(160deg, #0b1326 0%, #131b2e 50%, #171f33 100%);
   }
   .gradient-admin-surface {
-    background: linear-gradient(135deg, #121828 0%, #1A2235 100%);
+    background: linear-gradient(135deg, #131b2e 0%, #222a3d 100%);
     border: 1px solid rgba(255,255,255,0.07);
   }
 
   /* ── Card styles ── */
   .card-admin {
-    background: rgba(18, 24, 40, 0.85);
+    background: rgba(19, 27, 46, 0.85);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(255,255,255,0.07);
@@ -154,14 +393,14 @@
     border-color: rgba(255,255,255,0.11);
   }
   .card-admin-accent {
-    background: rgba(212, 130, 106, 0.08);
-    border: 1px solid rgba(212, 130, 106, 0.18);
+    background: rgba(244, 186, 156, 0.08);
+    border: 1px solid rgba(244, 186, 156, 0.18);
     border-radius: 20px;
   }
 
   /* ── Stat cards ── */
   .stat-card {
-    background: rgba(18,24,40,0.85);
+    background: rgba(19,27,46,0.85);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255,255,255,0.07);
@@ -184,7 +423,7 @@
   .badge-warning { background: var(--color-warning-dim);  color: var(--color-warning);  border: 1px solid rgba(251,191,36,0.2);  border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
   .badge-danger  { background: var(--color-danger-dim);   color: var(--color-danger);   border: 1px solid rgba(248,113,113,0.2); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
   .badge-info    { background: var(--color-info-dim);     color: var(--color-info);     border: 1px solid rgba(96,165,250,0.2);  border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
-  .badge-accent  { background: var(--color-admin-accent-dim); color: var(--color-admin-accent); border: 1px solid rgba(212,130,106,0.25); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
+  .badge-accent  { background: var(--color-admin-accent-dim); color: var(--color-admin-accent); border: 1px solid rgba(244,186,156,0.25); border-radius: 999px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
 
   /* ── Input styles ── */
   .input-admin {
@@ -200,14 +439,14 @@
   .input-admin::placeholder { color: rgba(168,162,158,0.5); }
   .input-admin:focus {
     outline: none;
-    border-color: rgba(212,130,106,0.5);
+    border-color: rgba(244,186,156,0.5);
     background: rgba(255,255,255,0.07);
-    box-shadow: 0 0 0 3px rgba(212,130,106,0.10);
+    box-shadow: 0 0 0 3px rgba(244,186,156,0.10);
   }
 
   /* ── Button styles ── */
   .btn-primary {
-    background: linear-gradient(135deg, #D4826A 0%, #C07060 100%);
+    background: linear-gradient(135deg, #f4ba9c 0%, #b9856a 100%);
     color: white;
     border: none;
     border-radius: 14px;
@@ -221,9 +460,9 @@
     justify-content: center;
     gap: 8px;
     transition: opacity 0.15s, transform 0.15s, box-shadow 0.15s;
-    box-shadow: 0 4px 16px rgba(212,130,106,0.3);
+    box-shadow: 0 4px 16px rgba(244,186,156,0.3);
   }
-  .btn-primary:hover { opacity: 0.93; box-shadow: 0 6px 20px rgba(212,130,106,0.4); }
+  .btn-primary:hover { opacity: 0.93; box-shadow: 0 6px 20px rgba(244,186,156,0.4); }
   .btn-primary:active { transform: scale(0.97); opacity: 0.90; }
   .btn-primary:disabled { opacity: 0.35; box-shadow: none; }
 
@@ -354,8 +593,8 @@
 @keyframes staggerIn  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 @keyframes glowPulse {
-  0%,100% { box-shadow: 0 0 16px rgba(212,130,106,0.15); }
-  50%      { box-shadow: 0 0 32px rgba(212,130,106,0.30); }
+  0%,100% { box-shadow: 0 0 16px rgba(244,186,156,0.15); }
+  50%      { box-shadow: 0 0 32px rgba(244,186,156,0.30); }
 }
 @keyframes livePulse {
   0%  { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); }
@@ -374,9 +613,9 @@
 @keyframes successFlash { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
 @keyframes navPop       { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes scanPulse {
-  0%  { box-shadow: 0 0 0 0 rgba(212,130,106,0.45); }
-  70% { box-shadow: 0 0 0 18px rgba(212,130,106,0); }
-  100%{ box-shadow: 0 0 0 0 rgba(212,130,106,0); }
+  0%  { box-shadow: 0 0 0 0 rgba(244,186,156,0.45); }
+  70% { box-shadow: 0 0 0 18px rgba(244,186,156,0); }
+  100%{ box-shadow: 0 0 0 0 rgba(244,186,156,0); }
 }
 @keyframes scanLine {
   0%   { top: 8%; opacity: 1; }
@@ -423,8 +662,8 @@
    ============================================================ */
 ::-webkit-scrollbar       { width: 3px; height: 3px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(212,130,106,0.4); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(212,130,106,0.65); }
+::-webkit-scrollbar-thumb { background: rgba(244,186,156,0.4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(244,186,156,0.65); }
 
 /* ============================================================
    PWA / Mobile / Capacitor

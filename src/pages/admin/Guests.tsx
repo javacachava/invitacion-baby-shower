@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import {
   Armchair, FileText, Utensils, GlassWater, Cake, CheckCircle2, PartyPopper,
@@ -854,7 +855,7 @@ export default function Guests() {
       )}
 
       {/* Guest detail sheet */}
-      {selectedGuest && (
+      {selectedGuest && createPortal(
         <div
           className={`fixed inset-0 z-50 flex flex-col ${editMode ? '' : 'justify-end'}`}
           onClick={() => { if (!editMode) { setSelectedGuest(null); setEditMode(false); } }}
@@ -1202,11 +1203,12 @@ export default function Guests() {
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Delete confirm */}
-      {deleteConfirm && (
+      {deleteConfirm && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setDeleteConfirm(null)}>
           <div className="absolute inset-0 bg-black/60" />
           <div className="relative bg-white rounded-3xl p-6 max-w-sm w-full text-center animate-slide-up" onClick={e => e.stopPropagation()}>
@@ -1220,11 +1222,12 @@ export default function Guests() {
                 className="flex-1 py-3 rounded-xl bg-gray-100 text-text-secondary hover:bg-gray-200 transition-all">Cancelar</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* QR Modal */}
-      {qrPreview && (
+      {qrPreview && createPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={() => setQrPreview(null)}>
           <div className="absolute inset-0 bg-black/60" />
           <div className="relative bg-white rounded-3xl p-6 max-w-sm w-full text-center animate-slide-up" onClick={e => e.stopPropagation()}>
@@ -1242,7 +1245,8 @@ export default function Guests() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

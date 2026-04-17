@@ -1,29 +1,44 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useLocation, Outlet, Link } from 'react-router-dom';
-import {
-  LayoutDashboard, Camera, Users, Bell, Bot, Settings,
-  LogOut, Baby,
-} from 'lucide-react';
 import { getSession, signOut } from '../lib/auth';
 import { isAuthBypassEnabled } from '../lib/supabase';
 import { fetchDefaultEvent } from '../services/events';
 import { fetchAllGuests } from '../services/guests';
 
-// 5 primary tabs — Settings in header
-const navItems = [
-  { path: '/admin/dashboard', label: 'Inicio',    Icon: LayoutDashboard },
-  { path: '/admin/scan',      label: 'Escanear',  Icon: Camera },
-  { path: '/admin/guests',    label: 'Invitados', Icon: Users },
-  { path: '/admin/activity',  label: 'Actividad', Icon: Bell },
-  { path: '/admin/bot',       label: 'Asistente', Icon: Bot },
+type NavItem = {
+  path: string;
+  label: string;
+  icon: string;
+  isFab?: boolean;
+  badge?: number;
+};
+
+const topNavItems: Omit<NavItem, 'badge'>[] = [
+  { path: '/admin/dashboard', label: 'Dashboard', icon: 'dashboard' },
+  { path: '/admin/guests',    label: 'Invitados', icon: 'people' },
+  { path: '/admin/scan',      label: 'Escanear',  icon: 'qr_code_scanner' },
+  { path: '/admin/activity',  label: 'Actividad', icon: 'history' },
+  { path: '/admin/bot',       label: 'Asistente', icon: 'smart_toy' },
+  { path: '/admin/broadcast', label: 'Difusión',  icon: 'campaign' },
+  { path: '/admin/seats',     label: 'Mesas',     icon: 'event_seat' },
+  { path: '/admin/settings',  label: 'Ajustes',   icon: 'settings' },
+];
+
+// Bottom nav uses a 5-slot layout with Scan as the centered FAB
+const mobileNavItems: NavItem[] = [
+  { path: '/admin/dashboard', label: 'Inicio',    icon: 'dashboard' },
+  { path: '/admin/guests',    label: 'Invitados', icon: 'people' },
+  { path: '/admin/scan',      label: 'Escanear',  icon: 'qr_code_scanner', isFab: true },
+  { path: '/admin/activity',  label: 'Actividad', icon: 'history' },
 ];
 
 export default function AdminLayout() {
-  const navigate   = useNavigate();
-  const location   = useLocation();
-  const [loading, setLoading]       = useState(true);
-  const [eventName, setEventName]   = useState('');
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [loading, setLoading] = useState(true);
+  const [eventName, setEventName] = useState('');
   const [pendingCount, setPendingCount] = useState(0);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const checkAuth = useCallback(async () => {
     if (isAuthBypassEnabled) { setLoading(false); loadMeta(); return; }
@@ -53,161 +68,285 @@ export default function AdminLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen gradient-admin flex items-center justify-center admin-root">
+      <div className="min-h-screen bg-surface flex items-center justify-center admin-root">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-admin-accent/15 flex items-center justify-center animate-pulse-soft">
-            <Baby size={22} className="text-admin-accent" />
+          <div className="w-12 h-12 rounded-2xl bg-primary/15 flex items-center justify-center animate-pulse-soft">
+            <span className="material-symbols-outlined text-primary">child_care</span>
           </div>
-          <p className="text-white/40 text-sm">Cargando...</p>
+          <p className="text-on-surface-variant text-sm">Cargando...</p>
         </div>
       </div>
     );
   }
 
-  const isSettingsActive = location.pathname.startsWith('/admin/settings');
-  const isLiveActive     = location.pathname.startsWith('/admin/live');
+  const isActive = (path: string) =>
+    location.pathname === path || location.pathname.startsWith(path + '/');
 
   return (
-    <div className="min-h-screen gradient-admin flex flex-col admin-root">
-
-      {/* ── Top Header ─────────────────────────────────────── */}
-      <header
-        className="flex-none flex items-center justify-between border-b border-white/[0.06] bg-[#080C14]/80 backdrop-blur-xl z-30"
-        style={{
-          paddingTop:    'max(12px, env(safe-area-inset-top))',
-          paddingLeft:   'max(16px, env(safe-area-inset-left))',
-          paddingRight:  'max(16px, env(safe-area-inset-right))',
-          paddingBottom: '12px',
-        }}
-      >
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-admin-accent/30 to-admin-accent/10 border border-admin-accent/20 flex items-center justify-center flex-none">
-            <Baby size={15} className="text-admin-accent" />
+    <div className="min-h-screen bg-surface text-on-surface font-body admin-root flex">
+      {/* ── Sidebar (desktop) ───────────────────────────────── */}
+      <nav className="hidden lg:flex flex-col py-8 h-screen w-72 border-r border-white/5 bg-surface-container-low/50 backdrop-blur-md shadow-2xl shrink-0 sticky top-0 z-40">
+        <div className="px-6 mb-8">
+          <h1 className="font-headline text-2xl text-primary font-black italic tracking-tight">BabyPass Admin</h1>
+          <div className="flex items-center gap-3 mt-6">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-on-primary border-2 border-primary/30">
+              <span className="material-symbols-outlined" style={{ fontVariationSettings: "'FILL' 1" }}>child_care</span>
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-body font-semibold text-primary tracking-tight truncate">Host Admin</h2>
+              <p className="text-xs text-on-surface-variant truncate">{eventName || 'BabyPass Premium'}</p>
+            </div>
           </div>
-          <div className="leading-tight">
-            <p className="text-white font-semibold text-sm leading-none">BabyPass</p>
-            {eventName ? (
-              <p className="text-white/45 text-[11px] mt-0.5 max-w-[160px] truncate">{eventName}</p>
-            ) : (
-              <p className="text-white/30 text-[11px] mt-0.5">Panel Admin</p>
-            )}
-          </div>
-          {isAuthBypassEnabled && (
-            <span className="text-[10px] font-bold text-amber-300 bg-amber-300/10 px-2 py-0.5 rounded-full border border-amber-300/20 tracking-wider">
-              DEV
-            </span>
-          )}
         </div>
 
-        {/* Right actions */}
-        <div className="flex items-center gap-1">
-          {/* Live mode shortcut */}
-          <Link
-            to="/admin/live"
-            className={`min-w-[44px] min-h-[44px] flex items-center justify-center gap-1.5 px-3 rounded-xl transition-all active:scale-95
-              ${isLiveActive
-                ? 'bg-green-500/15 text-green-400 border border-green-500/20'
-                : 'text-white/45 hover:text-white hover:bg-white/8'}`}
-          >
-            <span className="live-dot w-1.5 h-1.5" />
-            <span className="text-[11px] font-semibold hidden xs:block">En vivo</span>
-          </Link>
+        <ul className="flex-1 space-y-1 overflow-y-auto">
+          {topNavItems.map(({ path, label, icon }) => {
+            const active = isActive(path);
+            const badge = path === '/admin/activity' && pendingCount > 0 ? pendingCount : 0;
+            return (
+              <li key={path}>
+                <Link
+                  to={path}
+                  className={`flex items-center gap-3 py-3 px-6 transition-all duration-300 ease-in-out font-body font-semibold tracking-tight relative
+                    ${active
+                      ? 'bg-gradient-to-r from-primary/20 to-transparent text-primary border-l-4 border-primary'
+                      : 'text-on-surface-variant/70 hover:bg-white/5 hover:text-primary'}`}
+                >
+                  <span className="material-symbols-outlined" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>
+                    {icon}
+                  </span>
+                  <span className="flex-1">{label}</span>
+                  {badge > 0 && (
+                    <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-tertiary-container text-on-tertiary-container text-[10px] font-bold flex items-center justify-center">
+                      {badge > 9 ? '9+' : badge}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
 
-          {/* Settings */}
-          <Link
-            to="/admin/settings"
-            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl transition-all active:scale-95
-              ${isSettingsActive
-                ? 'bg-admin-accent/15 text-admin-accent border border-admin-accent/20'
-                : 'text-white/45 hover:text-white hover:bg-white/8'}`}
-          >
-            <Settings size={19} strokeWidth={isSettingsActive ? 2.2 : 1.8} />
-          </Link>
-
-          {/* Sign out */}
+        <div className="px-6 mt-4 flex items-center justify-between">
+          <p className="text-[10px] text-on-surface-variant/50 uppercase tracking-widest">v2.1.0</p>
           {!isAuthBypassEnabled && (
             <button
               onClick={async () => { await signOut(); navigate('/admin/login'); }}
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-white/40 hover:text-danger hover:bg-danger/8 transition-all active:scale-95"
+              className="text-on-surface-variant/60 hover:text-error transition-colors text-xs font-medium flex items-center gap-1"
             >
-              <LogOut size={17} />
+              <span className="material-symbols-outlined text-sm">logout</span>
+              Salir
             </button>
           )}
         </div>
-      </header>
+      </nav>
 
-      {/* ── Main content ────────────────────────────────────── */}
-      <main
-        className="flex-1 overflow-y-auto overflow-x-hidden"
-        style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px))' }}
-      >
-        <div
-          className="max-w-xl mx-auto py-5"
+      {/* ── Main column ─────────────────────────────────────── */}
+      <div className="flex-1 flex flex-col min-h-screen relative overflow-x-hidden">
+        {/* Top bar (mobile) */}
+        <header
+          className="lg:hidden sticky top-0 z-30 bg-surface-container-low/80 backdrop-blur-xl border-b border-white/5 shadow-xl"
           style={{
-            paddingLeft:  'max(16px, env(safe-area-inset-left))',
+            paddingTop: 'max(12px, env(safe-area-inset-top))',
+            paddingLeft: 'max(16px, env(safe-area-inset-left))',
             paddingRight: 'max(16px, env(safe-area-inset-right))',
+            paddingBottom: '12px',
           }}
         >
-          <Outlet />
-        </div>
-      </main>
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-container flex items-center justify-center text-on-primary">
+                <span className="material-symbols-outlined text-lg" style={{ fontVariationSettings: "'FILL' 1" }}>child_care</span>
+              </div>
+              <div className="leading-tight min-w-0">
+                <p className="font-headline text-primary font-black italic text-base tracking-tight">BabyPass</p>
+                {eventName ? (
+                  <p className="text-on-surface-variant text-[11px] truncate max-w-[180px]">{eventName}</p>
+                ) : (
+                  <p className="text-on-surface-variant/60 text-[11px]">Panel Admin</p>
+                )}
+              </div>
+              {isAuthBypassEnabled && (
+                <span className="text-[10px] font-bold text-amber-300 bg-amber-300/10 px-2 py-0.5 rounded-full border border-amber-300/20 tracking-wider">DEV</span>
+              )}
+            </div>
+            <Link
+              to="/admin/live"
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl transition-all active:scale-95
+                ${isActive('/admin/live') ? 'text-green-400 bg-green-500/10' : 'text-on-surface-variant hover:text-primary'}`}
+            >
+              <span className="live-dot w-2 h-2" />
+            </Link>
+          </div>
+        </header>
 
-      {/* ── Bottom Navigation ───────────────────────────────── */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-40 border-t border-white/[0.06]"
-        style={{
-          background: 'rgba(8,12,20,0.97)',
-          backdropFilter: 'blur(24px) saturate(160%)',
-          WebkitBackdropFilter: 'blur(24px) saturate(160%)',
-          paddingBottom: 'env(safe-area-inset-bottom, 0px)',
-        }}
-      >
-        <div
-          className="flex items-stretch max-w-xl mx-auto"
-          style={{
-            paddingLeft:  'max(4px, env(safe-area-inset-left))',
-            paddingRight: 'max(4px, env(safe-area-inset-right))',
-          }}
+        {/* Top bar (desktop) */}
+        <header className="hidden lg:block sticky top-0 z-30 bg-surface/60 backdrop-blur-xl border-b border-white/5">
+          <div className="flex justify-between items-center px-8 py-4">
+            <h1 className="font-headline text-2xl font-bold tracking-tight text-on-surface capitalize">
+              {topNavItems.find(i => isActive(i.path))?.label || 'Admin'}
+            </h1>
+            <div className="flex items-center gap-4">
+              <Link
+                to="/admin/live"
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-colors
+                  ${isActive('/admin/live') ? 'bg-green-500/15 text-green-400' : 'text-on-surface-variant hover:text-primary hover:bg-white/5'}`}
+              >
+                <span className="live-dot w-2 h-2" />
+                <span className="text-xs font-semibold">En vivo</span>
+              </Link>
+              {!isAuthBypassEnabled && (
+                <button
+                  onClick={async () => { await signOut(); navigate('/admin/login'); }}
+                  className="text-on-surface-variant hover:text-error transition-colors"
+                >
+                  <span className="material-symbols-outlined">logout</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </header>
+
+        {/* Page canvas */}
+        <main
+          className="flex-1 overflow-y-auto overflow-x-hidden"
+          style={{ paddingBottom: 'calc(84px + env(safe-area-inset-bottom, 0px))' }}
         >
-          {navItems.map(({ path, label, Icon }) => {
-            const isActive = location.pathname === path || location.pathname.startsWith(path + '/');
+          <div
+            className="max-w-7xl mx-auto w-full py-6 lg:py-8"
+            style={{
+              paddingLeft: 'max(16px, env(safe-area-inset-left))',
+              paddingRight: 'max(16px, env(safe-area-inset-right))',
+            }}
+          >
+            <Outlet />
+          </div>
+        </main>
+      </div>
+
+      {/* ── Bottom nav (mobile) ─────────────────────────────── */}
+      <nav
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 rounded-t-[2rem] bg-surface-container-low/80 backdrop-blur-xl border-t border-white/5 shadow-[0_-10px_40px_rgba(0,0,0,0.5)]"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+      >
+        <ul className="flex justify-around items-center w-full px-4 h-20 max-w-xl mx-auto">
+          {mobileNavItems.map(({ path, label, icon, isFab }) => {
+            const active = isActive(path);
             const showBadge = path === '/admin/activity' && pendingCount > 0;
 
+            if (isFab) {
+              return (
+                <li key={path} className="flex-1 flex justify-center">
+                  <Link
+                    to={path}
+                    aria-label={label}
+                    className="bg-gradient-to-br from-primary to-primary-container text-on-primary rounded-full p-4 -translate-y-4 shadow-lg shadow-primary/30 active:scale-90 transition-transform flex items-center justify-center"
+                  >
+                    <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>{icon}</span>
+                  </Link>
+                </li>
+              );
+            }
+
             return (
-              <Link
-                key={path}
-                to={path}
-                className={`flex flex-col items-center justify-center flex-1 min-h-[60px] py-2 gap-1 relative transition-all duration-200 active:scale-95 select-none
-                  ${isActive ? 'text-admin-accent' : 'text-white/45 active:text-white/70'}`}
-              >
-                {/* Active indicator */}
-                {isActive && (
-                  <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] bg-admin-accent rounded-full nav-indicator" />
-                )}
-
-                {/* Icon with optional glow */}
-                <div className="relative">
-                  <Icon
-                    size={22}
-                    strokeWidth={isActive ? 2.2 : 1.7}
-                    className={isActive ? 'drop-shadow-[0_0_8px_rgba(212,130,106,0.6)]' : ''}
-                  />
-                  {showBadge && (
-                    <span className="absolute -top-1 -right-1.5 w-4 h-4 bg-admin-accent rounded-full flex items-center justify-center text-[9px] font-bold text-white border-2 border-[#080C14]">
-                      {pendingCount > 9 ? '9+' : pendingCount}
+              <li key={path} className="flex-1">
+                <Link
+                  to={path}
+                  aria-label={label}
+                  className={`flex flex-col items-center gap-1 py-2 relative transition-all active:scale-90
+                    ${active ? 'text-primary' : 'text-on-surface-variant/60 hover:text-primary'}`}
+                >
+                  <div className="relative">
+                    <span
+                      className="material-symbols-outlined text-[24px]"
+                      style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}
+                    >
+                      {icon}
                     </span>
-                  )}
-                </div>
-
-                <span className={`text-xs font-medium leading-none ${isActive ? 'text-admin-accent' : 'text-white/45'}`}>
-                  {label}
-                </span>
-              </Link>
+                    {showBadge && (
+                      <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-tertiary-container text-on-tertiary-container text-[9px] font-bold flex items-center justify-center border-2 border-surface-container-low">
+                        {pendingCount > 9 ? '9+' : pendingCount}
+                      </span>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-semibold leading-none tracking-tight">{label}</span>
+                </Link>
+              </li>
             );
           })}
-        </div>
+          {/* Menu Hamburger Item */}
+          <li className="flex-1">
+            <button
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Menú"
+              className="w-full flex flex-col items-center gap-1 py-2 relative transition-all active:scale-90 text-on-surface-variant/60 hover:text-primary"
+            >
+              <span className="material-symbols-outlined text-[24px]">menu</span>
+              <span className="text-[10px] font-semibold leading-none tracking-tight">Más</span>
+            </button>
+          </li>
+        </ul>
       </nav>
+
+      {/* ── Off-Canvas Mobile Menu ─────────────────────────────── */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+            onClick={() => setIsMobileMenuOpen(false)}
+          />
+          <div className="relative w-64 max-w-sm bg-surface h-full shadow-2xl flex flex-col pt-8 pb-4 animate-slide-right">
+            <div className="px-6 mb-8 flex justify-between items-center">
+              <h1 className="font-headline text-2xl text-primary font-black italic tracking-tight">Menú</h1>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-8 h-8 rounded-full bg-surface-container-highest flex items-center justify-center text-on-surface-variant hover:text-on-surface"
+              >
+                <span className="material-symbols-outlined text-lg">close</span>
+              </button>
+            </div>
+            <ul className="flex-1 space-y-2 overflow-y-auto px-4">
+              {topNavItems.map(({ path, label, icon }) => {
+                const active = isActive(path);
+                const badge = path === '/admin/activity' && pendingCount > 0 ? pendingCount : 0;
+                return (
+                  <li key={path}>
+                    <Link
+                      to={path}
+                      onClick={() => setIsMobileMenuOpen(false)}
+                      className={`flex items-center gap-3 py-3 px-4 rounded-2xl transition-colors font-body font-semibold tracking-tight relative
+                        ${active
+                          ? 'bg-primary/10 text-primary'
+                          : 'text-on-surface hover:bg-surface-container text-opacity-80 hover:text-opacity-100'}`}
+                    >
+                      <span className="material-symbols-outlined" style={active ? { fontVariationSettings: "'FILL' 1" } : undefined}>
+                        {icon}
+                      </span>
+                      <span className="flex-1">{label}</span>
+                      {badge > 0 && (
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-tertiary-container text-on-tertiary-container text-[10px] font-bold flex items-center justify-center">
+                          {badge > 9 ? '9+' : badge}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="px-6 mt-4">
+              {!isAuthBypassEnabled && (
+                <button
+                  onClick={async () => { await signOut(); navigate('/admin/login'); }}
+                  className="w-full py-3.5 rounded-2xl bg-error/10 text-error hover:bg-error/20 transition-colors text-sm font-semibold flex items-center justify-center gap-2"
+                >
+                  <span className="material-symbols-outlined text-[20px]">logout</span>
+                  Cerrar sesión
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

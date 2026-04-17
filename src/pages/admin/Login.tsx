@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Baby } from 'lucide-react';
 import { signIn } from '../../lib/auth';
 import { isAuthBypassEnabled } from '../../lib/supabase';
 
@@ -33,78 +32,105 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen gradient-admin flex items-center justify-center p-4">
-      {/* Background decorations */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-admin-accent/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
+    <div className="admin-root min-h-screen bg-background text-on-background font-body relative overflow-hidden flex flex-col justify-center items-center p-6">
+      {/* Ambient background */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute top-[-20%] left-[-10%] w-[70vw] h-[70vw] rounded-full bg-gradient-to-br from-primary/20 to-tertiary-container/10 blur-[120px]" />
+        <div className="absolute bottom-[-20%] right-[-10%] w-[60vw] h-[60vw] rounded-full bg-gradient-to-tl from-secondary/10 to-primary-container/10 blur-[100px]" />
       </div>
 
-      <div className="relative glass-dark rounded-3xl p-8 w-full max-w-md animate-slide-up">
-        <div className="text-center mb-8">
-          <Baby size={40} className="text-admin-accent mx-auto mb-3" />
-          <h1 className="text-2xl font-bold text-white font-[family-name:var(--font-family-heading)]">
-            Baby Shower
-          </h1>
-          <p className="text-white/50 text-sm mt-1">Panel de Administración</p>
+      <main className="relative z-10 w-full max-w-md flex flex-col items-center">
+        {/* Header */}
+        <div className="text-center mb-10 flex flex-col items-center">
+          <div className="w-24 h-24 rounded-full bg-surface-container-high/50 backdrop-blur-xl flex items-center justify-center border border-outline-variant/20 shadow-[0_32px_64px_-16px_rgba(124,106,247,0.18)] mb-6">
+            <span
+              className="material-symbols-outlined text-5xl text-primary"
+              style={{ fontVariationSettings: "'wght' 200" }}
+            >
+              child_care
+            </span>
+          </div>
+          <h1 className="font-headline text-4xl font-bold tracking-tight text-on-surface">BabyPass</h1>
+          <p className="font-headline text-xl italic text-primary-container mt-3">Baby Shower de Camila</p>
           {isAuthBypassEnabled && (
-            <p className="text-amber-300 text-xs mt-2">Modo local: acceso directo habilitado</p>
+            <p className="text-amber-300 text-xs mt-3 uppercase tracking-widest">
+              Modo local: acceso directo
+            </p>
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm text-white/60 mb-1.5">
-              Correo electrónico
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              required
-              placeholder="admin@ejemplo.com"
-              className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10
-                         text-white placeholder-white/30 focus:outline-none focus:border-admin-accent/50
-                         focus:ring-2 focus:ring-admin-accent/20 transition-all"
-            />
+        {/* Glass card */}
+        <div className="w-full bg-white/5 backdrop-blur-2xl rounded-[2rem] p-8 border border-white/10 shadow-[0_32px_64px_-12px_rgba(0,0,0,0.5)]">
+          <div className="text-center mb-8">
+            <p className="text-on-surface-variant font-medium text-sm tracking-wide">
+              Ingresa para gestionar el evento
+            </p>
           </div>
 
-          <div>
-            <label htmlFor="password" className="block text-sm text-white/60 mb-1.5">
-              Contraseña
-            </label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              required
-              placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10
-                         text-white placeholder-white/30 focus:outline-none focus:border-admin-accent/50
-                         focus:ring-2 focus:ring-admin-accent/20 transition-all"
-            />
-          </div>
-
-          {error && (
-            <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-sm text-center">
-              {error}
+          <form onSubmit={handleSubmit} className="flex flex-col space-y-5">
+            {/* Email */}
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <span className="material-symbols-outlined text-outline group-focus-within:text-primary transition-colors">
+                  mail
+                </span>
+              </div>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                placeholder="Correo"
+                className="w-full bg-surface-container-highest/80 backdrop-blur-md text-on-surface placeholder:text-outline border-none rounded-xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all"
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-admin-accent to-pink-500
-                       text-white font-semibold shadow-lg hover:shadow-xl
-                       transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]
-                       disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? 'Iniciando sesión...' : 'Iniciar Sesión'}
-          </button>
-        </form>
-      </div>
+            {/* Password */}
+            <div className="relative group">
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <span className="material-symbols-outlined text-outline group-focus-within:text-primary transition-colors">
+                  lock
+                </span>
+              </div>
+              <input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                placeholder="Contraseña"
+                className="w-full bg-surface-container-highest/80 backdrop-blur-md text-on-surface placeholder:text-outline border-none rounded-xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-primary/50 focus:outline-none transition-all text-center tracking-[0.2em] font-medium"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300 text-sm text-center">
+                {error}
+              </div>
+            )}
+
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-primary-container p-[1px] group transition-transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="w-full bg-gradient-to-br from-primary to-primary-container rounded-xl py-4 px-6 flex items-center justify-center shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]">
+                <span className="font-bold text-on-primary-fixed text-lg tracking-wide">
+                  {loading ? 'Ingresando…' : 'Entrar'}
+                </span>
+                {!loading && (
+                  <span className="material-symbols-outlined ml-2 text-on-primary-fixed">arrow_forward</span>
+                )}
+              </div>
+            </button>
+          </form>
+        </div>
+      </main>
     </div>
   );
 }
