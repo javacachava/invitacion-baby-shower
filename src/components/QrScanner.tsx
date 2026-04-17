@@ -57,7 +57,8 @@ export default function QrScanner({ onScanSuccess, autoStart = false }: QrScanne
       return () => { clearTimeout(t); stopScanner(); };
     }
     return () => { stopScanner(); };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStart]);
 
   return (
     <div className="w-full">

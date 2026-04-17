@@ -1010,7 +1010,7 @@ export default function Guests() {
             ) : (
               <>
                 {/* Header fijo del detalle */}
-                <div className="flex-none flex items-center justify-between gap-3 px-5 py-3 border-b border-gray-100">
+                <div className="flex-none flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-100 min-h-[56px]">
                   <div className="min-w-0">
                     <h2 className="text-lg font-bold text-text-primary truncate">{selectedGuest.name}</h2>
                     {selectedGuest.group_name && (
@@ -1019,12 +1019,12 @@ export default function Guests() {
                   </div>
                   <div className="flex items-center gap-2 flex-none">
                     <button onClick={() => startEdit(selectedGuest)}
-                      className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-100 text-text-secondary text-xs font-medium hover:bg-gray-200 active:scale-95 transition-all min-h-[36px]">
+                      className="flex items-center gap-1.5 px-3.5 rounded-xl bg-gray-100 text-text-secondary text-xs font-medium hover:bg-gray-200 active:scale-95 transition-all min-h-[44px]">
                       <Pencil size={13} /> Editar
                     </button>
                     <button onClick={() => setSelectedGuest(null)}
-                      className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center active:bg-gray-200 transition-all flex-none">
-                      <X size={17} className="text-text-secondary" />
+                      className="w-11 h-11 rounded-full bg-gray-100 flex items-center justify-center active:bg-gray-200 transition-all flex-none">
+                      <X size={18} className="text-text-secondary" />
                     </button>
                   </div>
                 </div>

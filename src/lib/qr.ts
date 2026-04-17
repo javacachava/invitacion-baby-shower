@@ -1,5 +1,4 @@
 import QRCode from 'qrcode';
-import JSZip from 'jszip';
 
 const APP_URL = import.meta.env.VITE_APP_URL || window.location.origin;
 
@@ -72,6 +71,7 @@ export async function exportQrZip(
   guests: Array<{ token: string; name: string; group_name?: string | null }>,
   onProgress?: (done: number, total: number) => void
 ): Promise<void> {
+  const { default: JSZip } = await import('jszip');
   const zip = new JSZip();
   for (let i = 0; i < guests.length; i++) {
     const g = guests[i];

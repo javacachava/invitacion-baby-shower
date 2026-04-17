@@ -1,6 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import html2canvas from 'html2canvas';
 import {
   Calendar, Clock, MapPin, Shirt, Music2, Mail, Check,
   Download, Share2, Heart, ArrowDown, Images,
@@ -93,6 +92,7 @@ export default function PassPage() {
   async function handleShare() {
     if (!cardRef.current) return;
     try {
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(cardRef.current, {
         scale: 2,
         backgroundColor: '#fdf6f0',
