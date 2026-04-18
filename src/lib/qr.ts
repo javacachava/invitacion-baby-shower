@@ -1,12 +1,24 @@
 import QRCode from 'qrcode';
 
-const APP_URL = import.meta.env.VITE_APP_URL || window.location.origin;
+function resolveAppUrl(): string {
+  const fromEnv = import.meta.env.VITE_APP_URL?.trim();
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  // In the browser, prefer the current origin when the env points to localhost
+  // but we're running on a real domain (prevents bad prod builds from leaking localhost links)
+  if (origin && !/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(origin)) {
+    if (!fromEnv || /^https?:\/\/(localhost|127\.0\.0\.1)/i.test(fromEnv)) {
+      return origin.replace(/\/+$/, '');
+    }
+  }
+  const base = fromEnv || origin;
+  return (base || '').replace(/\/+$/, '');
+}
 
 /**
  * Generate the full invitation URL for a guest token
  */
 export function getInvitationUrl(token: string): string {
-  return `${APP_URL}/pass/${token}`;
+  return `${resolveAppUrl()}/pass/${token}`;
 }
 
 /**
