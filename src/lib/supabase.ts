@@ -1,8 +1,26 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() || '';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() || '';
 const bypassAuthFlag = import.meta.env.VITE_SKIP_AUTH === 'true';
+
+// Android WebView evicts localStorage when the OS reclaims the app process,
+// so a user who closes the APK loses their session. @capacitor/preferences
+// maps to SharedPreferences on Android (survives process kill + reboot).
+// Web builds keep localStorage — no behavior change on Vercel.
+const nativeAuthStorage = {
+  getItem: async (key: string) => (await Preferences.get({ key })).value,
+  setItem: async (key: string, value: string) => {
+    await Preferences.set({ key, value });
+  },
+  removeItem: async (key: string) => {
+    await Preferences.remove({ key });
+  },
+};
+
+const authStorage = Capacitor.isNativePlatform() ? nativeAuthStorage : undefined;
 
 // SEC-009: Fail loudly in production when env vars are missing.
 // Previous placeholder URL silently routed traffic to a domain we don't
@@ -28,6 +46,8 @@ export const supabase: SupabaseClient = createClient(
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true,
+      storage: authStorage,
+      storageKey: 'babypass.auth',
     },
   }
 );
