@@ -8,11 +8,11 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import { fetchGuestByToken, confirmRsvp } from '../../services/guests';
 import { fetchDefaultEvent } from '../../services/events';
-import { generateQrDataUrl } from '../../lib/qr';
+import { generateQrDataUrl, getInvitationUrl } from '../../lib/qr';
 import { useScrollReveal, useCountdown } from '../../hooks/useAnimations';
 import WelcomeScreen from '../../components/WelcomeScreen';
 import { applyEventColors } from '../../lib/eventColors';
-import { safeUrl } from '../../lib/safeUrl';
+import { safeUrl, safeImageUrl, extractSpotifyPlaylistId } from '../../lib/safeUrl';
 import type { GuestWithRedemptions, Event } from '../../types';
 
 const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || '+50375398164';
@@ -157,14 +157,24 @@ export default function PassPage() {
   const dateStr = eventDate.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/El_Salvador' });
   const timeStr = eventDate.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', timeZone: 'America/El_Salvador' });
 
-  const heroImage = event.cover_image_url || '/images/hero-parents.jpeg';
-  const parentsImg1 = event.parents_photo_url || '/images/galeria.jpeg';
-  const parentsImg2 = event.parents_photo_2_url || '/images/galeria2.jpeg';
+  // SEC-008: every URL rendered as <img src> or <a href> runs through
+  // safeImageUrl / safeUrl. Admin-controlled text fields (cover, parents
+  // photos, gallery) could otherwise carry a javascript: payload.
+  const heroImage = safeImageUrl(event.cover_image_url) || '/images/hero-parents.jpeg';
+  const parentsImg1 = safeImageUrl(event.parents_photo_url) || '/images/galeria.jpeg';
+  const parentsImg2 = safeImageUrl(event.parents_photo_2_url) || '/images/galeria2.jpeg';
   const parentsQuote = event.parents_message || '"Estamos muy felices de compartir con ustedes este momento tan especial mientras esperamos la llegada de nuestro bebé."';
   const dressCodeText = event.dress_code || 'Blanco o Colores Pastel';
-  const galleryPhotos = event.gallery_photos?.length ? event.gallery_photos : null;
+  const galleryPhotos = event.gallery_photos?.length
+    ? event.gallery_photos.map(safeImageUrl).filter((u): u is string => !!u)
+    : null;
   const waNumber = event.whatsapp_number || WHATSAPP_NUMBER;
   const waMessage = event.whatsapp_message || `Hola, tengo una consulta sobre el Baby Shower de ${event.baby_name || 'Eren Gabriel'}`;
+  const mapsHref = safeUrl(event.location_maps_url);
+  const godparentPhotoHref = safeImageUrl(guest.godparent_photo_url);
+  // SEC-012: share only the canonical pass URL, never window.location.href
+  // (which could include query/hash params leaking app state).
+  const shareUrl = token ? getInvitationUrl(token) : '';
   const qrGradient = `linear-gradient(135deg, ${event.color_primary || '#c47a8a'}55 0%, ${event.color_secondary || '#9b7fa6'}55 100%)`;
   const qrBorder = `${event.color_primary || '#c47a8a'}44`;
   const qrLabelColor = event.color_secondary || '#9b7fa6';
@@ -262,11 +272,11 @@ export default function PassPage() {
           <p className="text-sm leading-relaxed max-w-xs mx-auto mb-8" style={{ color: '#92400e' }}>
             Tu presencia es muy especial para nosotros. Gracias por acompañarnos en este momento tan importante.
           </p>
-          {guest.godparent_photo_url ? (
+          {godparentPhotoHref ? (
             <div className="flex justify-center">
               <div className="relative inline-block">
                 <img
-                  src={guest.godparent_photo_url}
+                  src={godparentPhotoHref}
                   alt={guest.name}
                   loading="lazy"
                   className="w-[46vw] max-w-[192px] aspect-[6/7] object-cover object-top rounded-2xl shadow-elevated"
@@ -303,9 +313,9 @@ export default function PassPage() {
             <DetailRow icon={<Shirt size={22} strokeWidth={1.5} />} label="Dress Code" value={dressCodeText} />
           </div>
 
-          {event.location_maps_url && (
+          {mapsHref && (
             <div className="text-center mt-8">
-              <a href={event.location_maps_url} target="_blank" rel="noopener noreferrer"
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer"
                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-text-primary text-sm font-medium shadow-soft hover:shadow-card transition-all duration-300 hover:scale-[1.02]">
                 <MapPin size={16} strokeWidth={1.5} className="text-accent" />
                 Ver en Google Maps
@@ -322,7 +332,7 @@ export default function PassPage() {
           <div className="flex items-center justify-center gap-2 mb-2 text-accent"><Images size={28} strokeWidth={1.5} /></div>
           <h2 className="text-2xl text-text-primary font-family-heading text-center mb-8">Galeria</h2>
 
-          {galleryPhotos ? (
+          {galleryPhotos && galleryPhotos.length > 0 ? (
             <div className="grid grid-cols-2 gap-2.5">
               {galleryPhotos.map((url, i) => (
                 <div key={i} className={`${i === 0 || i === galleryPhotos.length - 1 ? 'col-span-2' : ''} rounded-xl overflow-hidden group cursor-pointer shadow-sm`}>
@@ -375,9 +385,9 @@ export default function PassPage() {
             <div className="p-8 text-center" style={{ background: guest.is_godparent ? 'linear-gradient(135deg, #fef9c3 0%, #fde68a 60%, #fcd34d 100%)' : qrGradient }}>
               {guest.is_godparent ? (
                 <>
-                  {guest.godparent_photo_url && (
+                  {godparentPhotoHref && (
                     <img
-                      src={guest.godparent_photo_url}
+                      src={godparentPhotoHref}
                       alt={guest.name}
                       className="w-20 h-20 rounded-full object-cover mx-auto mb-3 shadow-md"
                       style={{ border: '3px solid #f59e0b' }}
@@ -457,7 +467,7 @@ export default function PassPage() {
               <Share2 size={18} strokeWidth={1.5} /> Compartir
             </button>
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(`Te comparto tu pase para el ${event?.title || 'Baby Shower'}: ${window.location.href}`)}`}
+              href={`https://wa.me/?text=${encodeURIComponent(`Te comparto tu pase para el ${event?.title || 'Baby Shower'}: ${shareUrl}`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="min-h-[56px] flex flex-col items-center justify-center gap-1 px-2 py-3 rounded-2xl bg-green-500 text-white text-xs font-medium shadow-soft hover:shadow-card active:scale-95 transition-all"
@@ -610,10 +620,13 @@ function StatusBadge({ Icon, label, done, quota, redeemed }: {
 }
 
 function SpotifyEmbed({ url }: { url: string }) {
-  // Extract playlist ID from various Spotify URL formats
-  const match = url.match(/playlist[/:]([a-zA-Z0-9]+)/);
-  if (match) {
-    const playlistId = match[1];
+  // SEC-014: strict Spotify validation — hostname must be open.spotify.com
+  // and the playlist id must be exactly 22 base62 chars. The previous
+  // regex (playlist[/:]([a-zA-Z0-9]+)) matched arbitrary URLs like
+  // https://evil.example/playlist/<js> which would then be spliced into
+  // an iframe src attribute.
+  const playlistId = extractSpotifyPlaylistId(url);
+  if (playlistId) {
     return (
       <div className="rounded-xl overflow-hidden shadow-card">
         <iframe
@@ -629,9 +642,12 @@ function SpotifyEmbed({ url }: { url: string }) {
       </div>
     );
   }
-  // Fallback for non-Spotify URLs
+  // Fallback: the configured URL isn't a recognizable Spotify playlist.
+  // Only render an anchor if it passes safeUrl().
+  const safe = safeUrl(url);
+  if (!safe) return null;
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer"
+    <a href={safe} target="_blank" rel="noopener noreferrer"
        className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-pastel-sky text-text-primary text-sm font-medium shadow-soft hover:shadow-card transition-all duration-300 hover:scale-[1.02]">
       Escuchar Playlist
     </a>

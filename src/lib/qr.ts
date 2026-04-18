@@ -14,6 +14,24 @@ function resolveAppUrl(): string {
   return (base || '').replace(/\/+$/, '');
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Set of origins the QR scanner will accept as "ours" when extracting
+ * tokens from scanned URLs. Computed once per module load.
+ */
+function allowedOrigins(): Set<string> {
+  const origins = new Set<string>();
+  try { origins.add(new URL(resolveAppUrl()).origin); } catch { /* noop */ }
+  if (typeof window !== 'undefined') origins.add(window.location.origin);
+  // Permit localhost variants during development.
+  if (import.meta.env.DEV) {
+    origins.add('http://localhost:5173');
+    origins.add('http://127.0.0.1:5173');
+  }
+  return origins;
+}
+
 /**
  * Generate the full invitation URL for a guest token
  */
@@ -29,10 +47,7 @@ export async function generateQrDataUrl(token: string): Promise<string> {
   return QRCode.toDataURL(url, {
     width: 400,
     margin: 2,
-    color: {
-      dark: '#1a1a2e',
-      light: '#ffffff',
-    },
+    color: { dark: '#1a1a2e', light: '#ffffff' },
     errorCorrectionLevel: 'M',
   });
 }
@@ -46,33 +61,36 @@ export async function generateQrSvg(token: string): Promise<string> {
     type: 'svg',
     width: 400,
     margin: 2,
-    color: {
-      dark: '#1a1a2e',
-      light: '#ffffff',
-    },
+    color: { dark: '#1a1a2e', light: '#ffffff' },
     errorCorrectionLevel: 'M',
   });
 }
 
 /**
- * Extract the token from a scanned QR code URL
+ * SEC-011: Extract the token from a scanned QR code URL.
+ * Rejects URLs whose origin is not our own app — prevents a malicious
+ * QR like https://attacker.example.com/pass/<uuid> from feeding the
+ * scanner a valid-looking token it would otherwise try to redeem.
+ *
+ * Falls back to treating the raw scan as a UUID (for QR codes that
+ * embed the token directly without a URL wrapper).
  */
 export function extractTokenFromUrl(scannedText: string): string | null {
+  if (!scannedText) return null;
+  const trimmed = scannedText.trim();
   try {
-    const url = new URL(scannedText);
+    const url = new URL(trimmed);
+    if (!allowedOrigins().has(url.origin)) return null;
     const parts = url.pathname.split('/');
     const passIndex = parts.indexOf('pass');
     if (passIndex !== -1 && parts[passIndex + 1]) {
-      return parts[passIndex + 1];
+      const token = parts[passIndex + 1];
+      return UUID_REGEX.test(token) ? token : null;
     }
     return null;
   } catch {
-    // If it's not a URL, try to use it as a token directly (UUID format)
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (uuidRegex.test(scannedText)) {
-      return scannedText;
-    }
-    return null;
+    // Not a URL; accept only if it's a bare UUID.
+    return UUID_REGEX.test(trimmed) ? trimmed : null;
   }
 }
 
@@ -88,7 +106,6 @@ export async function exportQrZip(
   for (let i = 0; i < guests.length; i++) {
     const g = guests[i];
     const dataUrl = await generateQrDataUrl(g.token);
-    // Strip base64 prefix
     const base64 = dataUrl.split(',')[1];
     const safeName = g.name.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ\s]/g, '').trim();
     const folder = g.group_name ? g.group_name.replace(/[/\\?%*:|"<>]/g, '-') : 'Sin grupo';

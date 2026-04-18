@@ -1,17 +1,27 @@
+import Papa from 'papaparse';
 import { supabase } from '../lib/supabase';
 import type { Guest, GuestWithRedemptions } from '../types';
 
+/**
+ * SEC-001: Public fetch now goes through the `fetch_guest_by_token` RPC.
+ * The RPC strips `phone` from the payload and the `guests` table no longer
+ * has a public SELECT policy, so token enumeration via REST is blocked.
+ */
 export async function fetchGuestByToken(token: string): Promise<GuestWithRedemptions> {
-  const { data, error } = await supabase
-    .from('guests')
-    .select('*, redemptions(*)')
-    .eq('token', token)
-    .single();
-  if (error) throw error;
+  const { data, error } = await supabase.rpc('fetch_guest_by_token', { p_token: token });
+  if (error) {
+    // Surface a friendlier message for the common "not found" case.
+    if (error.code === 'P0002' || /not_found/i.test(error.message)) {
+      throw new Error('Invitación no encontrada.');
+    }
+    throw error;
+  }
+  if (!data) throw new Error('Invitación no encontrada.');
   return data as GuestWithRedemptions;
 }
 
 export async function fetchAllGuests(eventId: string): Promise<GuestWithRedemptions[]> {
+  // Admin-only path — RLS enforces `is_admin()` server-side.
   const { data, error } = await supabase
     .from('guests')
     .select('*, redemptions(*)')
@@ -57,37 +67,72 @@ export async function updateGuest(
   return data as Guest;
 }
 
+/**
+ * SEC-010: CSV parsing via Papa Parse.
+ * Handles quoted fields with embedded commas, escaped quotes, CRLF line
+ * endings, BOM — the naive split-by-comma parser corrupted any row that
+ * contained a name like "García, Juan".
+ *
+ * Column aliases keep the original UX (works with Spanish or English
+ * headers). Rows with no name are skipped; parsing errors surface as
+ * an Error the admin UI already handles.
+ */
 export async function importGuestsFromCSV(csvText: string, eventId: string): Promise<Guest[]> {
-  const lines = csvText.trim().split('\n');
-  const header = lines[0].toLowerCase().split(',').map(h => h.trim());
+  type CsvRow = Record<string, string | undefined>;
 
-  const col = (names: string[]) => names.map(n => header.indexOf(n)).find(i => i >= 0) ?? -1;
-
-  const nameIdx      = col(['name', 'nombre']);
-  const phoneIdx     = col(['phone', 'telefono', 'teléfono']);
-  const groupIdx     = col(['group', 'group_name', 'grupo']);
-  const plusOnesIdx  = col(['plus_ones', 'plusones', 'plus ones', 'acompanantes', 'acompañantes']);
-  const seatIdx      = col(['seat', 'seat_number', 'silla', 'asiento']);
-  const foodIdx      = col(['food_quota', 'food', 'comida']);
-  const drinkIdx     = col(['drink_quota', 'drink', 'bebida']);
-  const cakeIdx      = col(['cake_quota', 'cake', 'pastel']);
-
-  if (nameIdx === -1) throw new Error('CSV must have a "name" column');
-
-  const guests = lines.slice(1).filter(line => line.trim()).map(line => {
-    const cols = line.split(',').map(c => c.trim());
-    return {
-      event_id: eventId,
-      name: cols[nameIdx],
-      phone: phoneIdx >= 0 ? cols[phoneIdx] || null : null,
-      group_name: groupIdx >= 0 ? cols[groupIdx] || null : null,
-      plus_ones: plusOnesIdx >= 0 ? parseInt(cols[plusOnesIdx]) || 0 : 0,
-      seat_number: seatIdx >= 0 ? cols[seatIdx] || null : null,
-      food_quota: foodIdx >= 0 ? parseInt(cols[foodIdx]) || 1 : 1,
-      drink_quota: drinkIdx >= 0 ? parseInt(cols[drinkIdx]) || 1 : 1,
-      cake_quota: cakeIdx >= 0 ? parseInt(cols[cakeIdx]) || 1 : 1,
-    };
+  const result = Papa.parse<CsvRow>(csvText, {
+    header: true,
+    skipEmptyLines: true,
+    transformHeader: h => h.trim().toLowerCase(),
+    dynamicTyping: false,
   });
+
+  if (result.errors.length > 0) {
+    const first = result.errors[0];
+    throw new Error(`CSV inválido (fila ${first.row ?? '?'}): ${first.message}`);
+  }
+
+  const pick = (row: CsvRow, keys: string[]): string | undefined => {
+    for (const k of keys) {
+      const v = row[k];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return String(v).trim();
+    }
+    return undefined;
+  };
+
+  const rows = result.data as CsvRow[];
+  if (rows.length === 0) throw new Error('El CSV no tiene filas.');
+
+  // Verify required column exists on at least one row.
+  const sample = rows[0];
+  if (pick(sample, ['name', 'nombre']) === undefined && Object.keys(sample).length > 0) {
+    const hasNameCol = ['name', 'nombre'].some(k => k in sample);
+    if (!hasNameCol) throw new Error('El CSV debe tener una columna "name" o "nombre".');
+  }
+
+  const guests = rows
+    .map(row => {
+      const name = pick(row, ['name', 'nombre']);
+      if (!name) return null;
+      const parseIntOr = (val: string | undefined, fallback: number) => {
+        const n = val !== undefined ? parseInt(val, 10) : NaN;
+        return Number.isFinite(n) ? n : fallback;
+      };
+      return {
+        event_id: eventId,
+        name,
+        phone: pick(row, ['phone', 'telefono', 'teléfono']) || null,
+        group_name: pick(row, ['group', 'group_name', 'grupo']) || null,
+        plus_ones: parseIntOr(pick(row, ['plus_ones', 'plusones', 'plus ones', 'acompanantes', 'acompañantes']), 0),
+        seat_number: pick(row, ['seat', 'seat_number', 'silla', 'asiento']) || null,
+        food_quota:  parseIntOr(pick(row, ['food_quota', 'food', 'comida']), 1),
+        drink_quota: parseIntOr(pick(row, ['drink_quota', 'drink', 'bebida']), 1),
+        cake_quota:  parseIntOr(pick(row, ['cake_quota', 'cake', 'pastel']), 1),
+      };
+    })
+    .filter((g): g is NonNullable<typeof g> => g !== null);
+
+  if (guests.length === 0) throw new Error('El CSV no tiene filas válidas con nombre.');
 
   const { data, error } = await supabase.from('guests').insert(guests).select();
   if (error) throw error;
@@ -107,7 +152,16 @@ export async function confirmRsvp(token: string, confirmed: boolean): Promise<vo
     p_token: token,
     p_confirmed: confirmed,
   });
-  if (error) throw error;
+  if (error) {
+    // Surface throttle / invalid-token messages in Spanish for the UI.
+    if (/rate_limited/i.test(error.message)) {
+      throw new Error('Demasiados intentos. Espera un minuto e inténtalo de nuevo.');
+    }
+    if (/invalid_token|not_found/i.test(error.message)) {
+      throw new Error('Invitación no encontrada.');
+    }
+    throw error;
+  }
 }
 
 export async function deleteGuest(guestId: string): Promise<void> {

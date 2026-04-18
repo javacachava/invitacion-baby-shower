@@ -1,0 +1,77 @@
+name: Security
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+  schedule:
+    # Weekly scan every Monday 08:00 UTC so drift is caught even
+    # when the repo is quiet.
+    - cron: '0 8 * * 1'
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  # ── npm audit — flag known CVEs in production deps ─────────────
+  audit:
+    name: npm audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      # Production-only audit: dev tooling CVEs (picomatch, flatted,
+      # vite dev server) don't ship to end users. `--audit-level=high`
+      # lets moderate advisories through but fails on high / critical.
+      - name: npm audit (prod, high+)
+        run: npm audit --omit=dev --audit-level=high
+
+  # ── CodeQL — JS/TS static analysis ─────────────────────────────
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+
+  # ── ESLint with security plugin ────────────────────────────────
+  lint:
+    name: ESLint (security rules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+
+  # ── Type-check + build sanity ──────────────────────────────────
+  build:
+    name: Type-check + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+        env:
+          # Dummy values so the throw-in-PROD guard in supabase.ts
+          # doesn't abort the build. Real env lives in Vercel.
+          VITE_SUPABASE_URL: https://ci.example.com
+          VITE_SUPABASE_ANON_KEY: ci-placeholder-key

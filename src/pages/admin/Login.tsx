@@ -107,13 +107,19 @@ export default function Login() {
                   !showPassword && password.length > 0 ? 'tracking-[0.2em]' : ''
                 }`}
               />
+              {/* SEC-015: accessible show/hide password toggle.
+                  - Removed tabIndex={-1} so keyboard users can reach it.
+                  - Added aria-label + aria-pressed so screen readers
+                    announce the current state.
+                  - Added focus ring styles for keyboard visibility. */}
               <button
                 type="button"
-                className="absolute inset-y-0 right-0 pr-4 flex items-center"
+                className="absolute inset-y-0 right-0 pr-4 flex items-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
                 onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-pressed={showPassword}
               >
-                <span className="material-symbols-outlined text-outline hover:text-primary transition-colors">
+                <span className="material-symbols-outlined text-outline hover:text-primary transition-colors" aria-hidden="true">
                   {showPassword ? 'visibility_off' : 'visibility'}
                 </span>
               </button>

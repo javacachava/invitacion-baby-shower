@@ -9,6 +9,22 @@ function isMissingDeliveryTableError(error: unknown): boolean {
   );
 }
 
+/**
+ * Map Postgres RPC errors to Spanish UI-friendly messages.
+ * The atomic redeem_item function uses MESSAGE overrides for business
+ * rules (declined/pending/quota) and ERRCODE for mechanical faults.
+ */
+function translateRedeemError(error: { code?: string; message: string }): Error {
+  const msg = error.message || '';
+  if (/declined_guest|aún no|declin[óo]/i.test(msg))     return new Error(msg);
+  if (/rsvp_pending/i.test(msg))                          return new Error(msg);
+  if (/quota_exceeded|Cuota excedida/i.test(msg))         return new Error(msg);
+  if (/guest_not_found/i.test(msg))                       return new Error('Invitado no encontrado.');
+  if (/forbidden/i.test(msg))                             return new Error('No autorizado.');
+  if (/invalid_type/i.test(msg))                          return new Error('Tipo de canje inválido.');
+  return new Error(msg);
+}
+
 export async function fetchRedemptions(guestId: string): Promise<Redemption[]> {
   const { data, error } = await supabase
     .from('redemptions')
@@ -19,8 +35,9 @@ export async function fetchRedemptions(guestId: string): Promise<Redemption[]> {
 }
 
 /**
- * Redeem an item for a guest with quota validation.
- * Throws descriptive errors for: already redeemed, quota exceeded, RSVP declined.
+ * SEC-005: Atomic redemption via SECURITY DEFINER RPC with row-level
+ * locking (FOR UPDATE SKIP LOCKED). Replaces the previous client-side
+ * read-then-update sequence that was vulnerable to TOCTOU races.
  */
 export async function redeemItem(
   guestId: string,
@@ -28,128 +45,32 @@ export async function redeemItem(
   adminId: string,
   quantity = 1
 ): Promise<Redemption> {
-  // 1. Fetch guest to validate quota and RSVP
-  const { data: guestData, error: guestError } = await supabase
-    .from('guests')
-    .select('name, status, rsvp_confirmed, food_quota, drink_quota, cake_quota')
-    .eq('id', guestId)
-    .single();
-
-  if (guestError) throw guestError;
-  const guest = guestData as {
-    name: string; status: string; rsvp_confirmed: boolean;
-    food_quota: number; drink_quota: number; cake_quota: number;
-  };
-
-  // 2. Block declined / uninvited guests from check-in
-  if (type === 'check_in' && guest.status === 'declined') {
-    throw new Error(`${guest.name} declinó la invitación y no puede hacer check-in.`);
-  }
-  if (type === 'check_in' && guest.status === 'invited') {
-    throw new Error(`${guest.name} aún no ha confirmado su asistencia (RSVP pendiente). Pídele que confirme antes de hacer check-in.`);
-  }
-
-  // 3. Get existing redemptions for quota check
-  const { data: existingRedemptions, error: rdError } = await supabase
-    .from('redemptions')
-    .select('*')
-    .eq('guest_id', guestId)
-    .eq('type', type);
-
-  if (rdError) throw rdError;
-  const existing = (existingRedemptions || []) as Redemption[];
-  const redeemedCount = existing.filter(r => r.redeemed).length;
-
-  // 4. Get quota for this type
-  const quotaMap: Record<RedemptionType, number> = {
-    check_in: 1,
-    food: guest.food_quota,
-    drink: guest.drink_quota,
-    cake: guest.cake_quota,
-  };
-  const quota = quotaMap[type];
-
-  if (redeemedCount >= quota) {
-    const typeLabels: Record<RedemptionType, string> = {
-      check_in: 'Check-in',
-      food: 'Comida',
-      drink: 'Bebida',
-      cake: 'Pastel',
-    };
-    throw new Error(`${typeLabels[type]} ya canjeado (${redeemedCount}/${quota}). No quedan cupos disponibles.`);
-  }
-
-  // 5. Log delivery for consumables
-  if (type !== 'check_in') {
-    try {
-      await addDelivery(guestId, type, quantity, adminId);
-    } catch (deliveryError) {
-      if (!isMissingDeliveryTableError(deliveryError)) throw deliveryError;
-    }
-  }
-
-  // 6. Find the first unredeemed row of this type and mark it redeemed
-  const unredeemedRow = existing.find(r => !r.redeemed);
-
-  let result: Redemption;
-
-  if (unredeemedRow) {
-    const { data, error } = await supabase
-      .from('redemptions')
-      .update({ redeemed: true, redeemed_at: new Date().toISOString(), redeemed_by: adminId })
-      .eq('id', unredeemedRow.id)
-      .select()
-      .single();
-    if (error) throw error;
-    result = data as Redemption;
-  } else {
-    // Insert new redemption row if none exists (shouldn't happen in normal flow but defensive)
-    const { data, error } = await supabase
-      .from('redemptions')
-      .insert({ guest_id: guestId, type, redeemed: true, redeemed_at: new Date().toISOString(), redeemed_by: adminId })
-      .select()
-      .single();
-    if (error) throw error;
-    result = data as Redemption;
-  }
-
-  // 7. Update guest status for check_in
-  if (type === 'check_in') {
-    await supabase
-      .from('guests')
-      .update({ checked_in_at: new Date().toISOString(), status: 'attended' })
-      .eq('id', guestId);
-  }
-
-  return result;
+  const { data, error } = await supabase.rpc('redeem_item', {
+    p_guest_id: guestId,
+    p_type: type,
+    p_admin: adminId,
+    p_quantity: quantity,
+  });
+  if (error) throw translateRedeemError(error);
+  return data as Redemption;
 }
 
 /**
  * Undo the last redemption of a given type for a guest.
+ * Delegates to unredeem_item RPC for the same authorization path as
+ * redeemItem (admin-only via is_admin()).
  */
 export async function unredeemItem(guestId: string, type: RedemptionType): Promise<void> {
-  const { data, error } = await supabase
-    .from('redemptions')
-    .select('id')
-    .eq('guest_id', guestId)
-    .eq('type', type)
-    .eq('redeemed', true)
-    .order('redeemed_at', { ascending: false })
-    .limit(1)
-    .single();
-  if (error) throw new Error('No hay canje para deshacer.');
-
-  const { error: upErr } = await supabase
-    .from('redemptions')
-    .update({ redeemed: false, redeemed_at: null, redeemed_by: null })
-    .eq('id', (data as { id: string }).id);
-  if (upErr) throw upErr;
-
-  if (type === 'check_in') {
-    await supabase
-      .from('guests')
-      .update({ checked_in_at: null, status: 'confirmed' })
-      .eq('id', guestId);
+  const { error } = await supabase.rpc('unredeem_item', {
+    p_guest_id: guestId,
+    p_type: type,
+  });
+  if (error) {
+    if (/no_redemption_to_undo/i.test(error.message)) {
+      throw new Error('No hay canje para deshacer.');
+    }
+    if (/forbidden/i.test(error.message)) throw new Error('No autorizado.');
+    throw error;
   }
 }
 
@@ -195,7 +116,6 @@ export async function getRedemptionStats(eventId: string): Promise<DashboardStat
     redemption_deliveries?: Array<Pick<RedemptionDelivery, 'type' | 'quantity'>>;
   }>;
 
-  // totalGuests = sum of all people (guest + acompañantes)
   const totalPersonas = guestList.reduce((sum, g) => sum + 1 + (g.plus_ones || 0), 0);
 
   const stats: DashboardStats = {
@@ -231,7 +151,6 @@ export async function getRedemptionStats(eventId: string): Promise<DashboardStat
     }
   }
 
-  // Fall back to redemption counts if no delivery records exist
   if (stats.foodTotalQuantity === 0)  stats.foodTotalQuantity  = stats.foodDelivered;
   if (stats.drinkTotalQuantity === 0) stats.drinkTotalQuantity = stats.drinksDelivered;
   if (stats.cakeTotalQuantity === 0)  stats.cakeTotalQuantity  = stats.cakeDelivered;

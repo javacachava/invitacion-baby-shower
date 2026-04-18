@@ -53,6 +53,10 @@ export default function Scan() {
   const [checkingIn, setCheckingIn] = useState<string | null>(null);
   const [listToast, setListToast] = useState<{ msg: string; ok: boolean } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  // SEC-016: the "Check-in manual" button used to call window.prompt().
+  // Browser native prompts can be spoofed with CSS/HTML overlays, and
+  // they halt the event loop. We focus the inline manual input instead.
+  const manualInputRef = useRef<HTMLInputElement>(null);
 
   const totals = (() => {
     const inside = allGuests.filter(g => g.status === 'attended').length;
@@ -348,36 +352,44 @@ export default function Scan() {
         <>
           <QrScanner key={scanKey} onScanSuccess={lookupGuest} autoStart />
 
-          {/* Manual entry */}
+          {/* SEC-016: "Check-in manual" now shifts focus to the inline
+              input below instead of calling window.prompt(). The native
+              prompt dialog can be spoofed by CSS overlays (address-bar
+              phishing) and halts the JS event loop. */}
           <div className="w-full">
             <button
+              type="button"
               onClick={() => {
-                const t = prompt('Pega el token UUID:');
-                if (t) {
-                  setManualToken(t);
-                  lookupGuest(t);
-                }
+                manualInputRef.current?.focus();
+                manualInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
               }}
               className="w-full bg-surface-container-highest hover:bg-surface-bright transition-colors rounded-xl p-4 flex items-center justify-center gap-3 border border-outline-variant/15 group min-h-[56px]"
             >
-              <span className="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform">search</span>
+              <span className="material-symbols-outlined text-secondary group-hover:scale-110 transition-transform" aria-hidden="true">search</span>
               <span className="font-body text-on-surface font-semibold">Check-in manual</span>
             </button>
           </div>
 
           {/* Inline manual input */}
           <div className="bg-surface-container-low rounded-2xl p-4 border border-outline-variant/10">
-            <p className="font-body text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3">Entrada manual</p>
+            <label htmlFor="manual-token-input" className="block font-body text-[10px] font-bold uppercase tracking-widest text-on-surface-variant mb-3">
+              Entrada manual
+            </label>
             <div className="flex gap-2">
               <input
+                id="manual-token-input"
+                ref={manualInputRef}
                 type="text"
                 placeholder="Token UUID..."
                 value={manualToken}
                 onChange={e => setManualToken(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && lookupGuest(manualToken)}
+                autoComplete="off"
+                spellCheck={false}
                 className="flex-1 px-4 py-3 rounded-xl bg-surface-container text-on-surface placeholder-on-surface-variant/40 text-sm border border-outline-variant/15 focus:outline-none focus:border-primary/40 min-h-[44px]"
               />
               <button
+                type="button"
                 onClick={() => lookupGuest(manualToken)}
                 disabled={!manualToken.trim() || loading}
                 className="px-5 py-3 rounded-xl bg-gradient-to-br from-primary to-primary-container text-on-primary font-semibold text-sm disabled:opacity-40 active:scale-95 transition-all min-h-[44px]"
