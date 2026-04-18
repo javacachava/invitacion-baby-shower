@@ -98,15 +98,19 @@ DROP POLICY IF EXISTS "redemption_deliveries_admin_delete"  ON redemption_delive
 -- Public access now goes through fetch_guest_by_token() RPC (see §8).
 ALTER TABLE guests ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "guests_admin_select" ON guests;
 CREATE POLICY "guests_admin_select" ON guests
   FOR SELECT USING (public.is_admin());
 
+DROP POLICY IF EXISTS "guests_admin_insert" ON guests;
 CREATE POLICY "guests_admin_insert" ON guests
   FOR INSERT WITH CHECK (public.is_admin());
 
+DROP POLICY IF EXISTS "guests_admin_update" ON guests;
 CREATE POLICY "guests_admin_update" ON guests
   FOR UPDATE USING (public.is_admin()) WITH CHECK (public.is_admin());
 
+DROP POLICY IF EXISTS "guests_admin_delete" ON guests;
 CREATE POLICY "guests_admin_delete" ON guests
   FOR DELETE USING (public.is_admin());
 
@@ -119,6 +123,7 @@ DROP POLICY IF EXISTS "events_public_read" ON events;
 CREATE POLICY "events_public_read" ON events
   FOR SELECT USING (true);
 
+DROP POLICY IF EXISTS "events_admin_write" ON events;
 CREATE POLICY "events_admin_write" ON events
   FOR ALL USING (public.is_admin()) WITH CHECK (public.is_admin());
 
@@ -128,21 +133,29 @@ CREATE POLICY "events_admin_write" ON events
 ALTER TABLE redemptions          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE redemption_deliveries ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS "redemptions_admin_select" ON redemptions;
 CREATE POLICY "redemptions_admin_select" ON redemptions
   FOR SELECT USING (public.is_admin());
+DROP POLICY IF EXISTS "redemptions_admin_insert" ON redemptions;
 CREATE POLICY "redemptions_admin_insert" ON redemptions
   FOR INSERT WITH CHECK (public.is_admin());
+DROP POLICY IF EXISTS "redemptions_admin_update" ON redemptions;
 CREATE POLICY "redemptions_admin_update" ON redemptions
   FOR UPDATE USING (public.is_admin()) WITH CHECK (public.is_admin());
+DROP POLICY IF EXISTS "redemptions_admin_delete" ON redemptions;
 CREATE POLICY "redemptions_admin_delete" ON redemptions
   FOR DELETE USING (public.is_admin());
 
+DROP POLICY IF EXISTS "rd_admin_select" ON redemption_deliveries;
 CREATE POLICY "rd_admin_select" ON redemption_deliveries
   FOR SELECT USING (public.is_admin());
+DROP POLICY IF EXISTS "rd_admin_insert" ON redemption_deliveries;
 CREATE POLICY "rd_admin_insert" ON redemption_deliveries
   FOR INSERT WITH CHECK (public.is_admin());
+DROP POLICY IF EXISTS "rd_admin_update" ON redemption_deliveries;
 CREATE POLICY "rd_admin_update" ON redemption_deliveries
   FOR UPDATE USING (public.is_admin()) WITH CHECK (public.is_admin());
+DROP POLICY IF EXISTS "rd_admin_delete" ON redemption_deliveries;
 CREATE POLICY "rd_admin_delete" ON redemption_deliveries
   FOR DELETE USING (public.is_admin());
 

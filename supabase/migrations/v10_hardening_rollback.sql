@@ -8,12 +8,14 @@
 
 BEGIN;
 
--- Drop v10 RPCs (functions that did not exist before v10)
+-- Drop v10 RPCs (functions that did not exist before v10).
+-- is_admin() is dropped LAST because RLS policies reference it;
+-- Postgres refuses DROP FUNCTION while dependents exist.
 DROP FUNCTION IF EXISTS public.redeem_item(UUID, TEXT, UUID, INT);
 DROP FUNCTION IF EXISTS public.unredeem_item(UUID, TEXT);
 DROP FUNCTION IF EXISTS public.fetch_guest_by_token(UUID);
 DROP FUNCTION IF EXISTS public.prune_rsvp_attempts();
-DROP FUNCTION IF EXISTS public.is_admin();
+-- is_admin() drop moved below, after policies referencing it are gone.
 
 -- Restore v8 version of recalc_quotas (weaker authenticated check)
 CREATE OR REPLACE FUNCTION public.recalc_quotas(
@@ -97,5 +99,8 @@ CREATE POLICY "redemption_deliveries_admin_delete" ON redemption_deliveries
   FOR DELETE USING (auth.role() = 'authenticated');
 
 -- Keep audit_log / rsvp_attempts tables (harmless, empty in rollback)
+
+-- Now safe: all policies referencing is_admin() are dropped above.
+DROP FUNCTION IF EXISTS public.is_admin();
 
 COMMIT;
